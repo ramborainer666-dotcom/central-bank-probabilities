@@ -15262,5 +15262,761 @@
     },
     "incremental_three_way": null,
     "method_note": "Move probability ist keine isolierte Hike/Hold/Cut-Verteilung."
+  },
+  {
+    "bank": "FED",
+    "meeting_date": "2026-12-09",
+    "source": "centralbank.watch",
+    "source_url": "https://centralbank.watch/federal-reserve/",
+    "retrieved_at": "2026-12-01T08:57:16Z",
+    "move_probability_pct": 100.0,
+    "move_direction": "hike",
+    "incremental_expected_bps": 25.7,
+    "implied_rate_pct": 4.13,
+    "cumulative": {
+      "higher": 100.0,
+      "same": 0.0,
+      "lower": 0.0
+    },
+    "incremental_three_way": null,
+    "method_note": "Move probability ist keine isolierte Hike/Hold/Cut-Verteilung."
+  },
+  {
+    "bank": "FED",
+    "meeting_date": "2027-01-27",
+    "source": "centralbank.watch",
+    "source_url": "https://centralbank.watch/federal-reserve/",
+    "retrieved_at": "2026-12-01T08:57:16Z",
+    "move_probability_pct": 69.6,
+    "move_direction": "hike",
+    "incremental_expected_bps": 17.4,
+    "implied_rate_pct": 4.31,
+    "cumulative": {
+      "higher": 100.0,
+      "same": 0.0,
+      "lower": 0.0
+    },
+    "incremental_three_way": null,
+    "method_note": "Move probability ist keine isolierte Hike/Hold/Cut-Verteilung."
+  },
+  {
+    "bank": "FED",
+    "meeting_date": "2027-03-17",
+    "source": "centralbank.watch",
+    "source_url": "https://centralbank.watch/federal-reserve/",
+    "retrieved_at": "2026-12-01T08:57:16Z",
+    "move_probability_pct": 68.9,
+    "move_direction": "hike",
+    "incremental_expected_bps": 17.2,
+    "implied_rate_pct": 4.48,
+    "cumulative": {
+      "higher": 100.0,
+      "same": 0.0,
+      "lower": 0.0
+    },
+    "incremental_three_way": null,
+    "method_note": "Move probability ist keine isolierte Hike/Hold/Cut-Verteilung."
+  },
+  {
+    "bank": "FED",
+    "meeting_date": "2027-04-28",
+    "source": "centralbank.watch",
+    "source_url": "https://centralbank.watch/federal-reserve/",
+    "retrieved_at": "2026-12-01T08:57:16Z",
+    "move_probability_pct": 30.8,
+    "move_direction": "hike",
+    "incremental_expected_bps": 7.7,
+    "implied_rate_pct": 4.55,
+    "cumulative": {
+      "higher": 100.0,
+      "same": 0.0,
+      "lower": 0.0
+    },
+    "incremental_three_way": null,
+    "method_note": "Move probability ist keine isolierte Hike/Hold/Cut-Verteilung."
+  },
+  {
+    "bank": "FED",
+    "meeting_date": "2027-06-09",
+    "source": "centralbank.watch",
+    "source_url": "https://centralbank.watch/federal-reserve/",
+    "retrieved_at": "2026-12-01T08:57:16Z",
+    "move_probability_pct": 35.5,
+    "move_direction": "hike",
+    "incremental_expected_bps": 8.9,
+    "implied_rate_pct": 4.64,
+    "cumulative": {
+      "higher": 100.0,
+      "same": 0.0,
+      "lower": 0.0
+    },
+    "incremental_three_way": null,
+    "method_note": "Move probability ist keine isolierte Hike/Hold/Cut-Verteilung."
+  },
+  {
+    "bank": "FED",
+    "meeting_date": "2027-07-28",
+    "source": "centralbank.watch",
+    "source_url": "https://centralbank.watch/federal-reserve/",
+    "retrieved_at": "2026-12-01T08:57:16Z",
+    "move_probability_pct": 4.0,
+    "move_direction": "hike",
+    "incremental_expected_bps": 1.0,
+    "implied_rate_pct": 4.65,
+    "cumulative": {
+      "higher": 100.0,
+      "same": 0.0,
+      "lower": 0.0
+    },
+    "incremental_three_way": null,
+    "method_note": "Move probability ist keine isolierte Hike/Hold/Cut-Verteilung."
+  },
+  {
+    "bank": "FED",
+    "meeting_date": "2027-09-15",
+    "source": "centralbank.watch",
+    "source_url": "https://centralbank.watch/federal-reserve/",
+    "retrieved_at": "2026-12-01T08:57:16Z",
+    "move_probability_pct": 3.3,
+    "move_direction": "hike",
+    "incremental_expected_bps": 0.8,
+    "implied_rate_pct": 4.66,
+    "cumulative": {
+      "higher": 100.0,
+      "same": 0.0,
+      "lower": 0.0
+    },
+    "incremental_three_way": null,
+    "method_note": "Move probability ist keine isolierte Hike/Hold/Cut-Verteilung."
+  },
+  {
+    "bank": "FED",
+    "meeting_date": "2027-10-27",
+    "source": "centralbank.watch",
+    "source_url": "https://centralbank.watch/federal-reserve/",
+    "retrieved_at": "2026-12-01T08:57:16Z",
+    "move_probability_pct": 9.8,
+    "move_direction": "cut",
+    "incremental_expected_bps": -2.5,
+    "implied_rate_pct": 4.64,
+    "cumulative": {
+      "higher": 99.6,
+      "same": 0.4,
+      "lower": 0.0
+    },
+    "incremental_three_way": null,
+    "method_note": "Move probability ist keine isolierte Hike/Hold/Cut-Verteilung."
+  },
+  {
+    "bank": "FED",
+    "meeting_date": "2027-12-08",
+    "source": "centralbank.watch",
+    "source_url": "https://centralbank.watch/federal-reserve/",
+    "retrieved_at": "2026-12-01T08:57:16Z",
+    "move_probability_pct": 35.1,
+    "move_direction": "cut",
+    "incremental_expected_bps": -8.8,
+    "implied_rate_pct": 4.55,
+    "cumulative": {
+      "higher": 97.7,
+      "same": 2.2,
+      "lower": 0.1
+    },
+    "incremental_three_way": null,
+    "method_note": "Move probability ist keine isolierte Hike/Hold/Cut-Verteilung."
+  },
+  {
+    "bank": "ECB",
+    "meeting_date": "2026-12-17",
+    "source": "centralbank.watch",
+    "source_url": "https://centralbank.watch/european-central-bank/",
+    "retrieved_at": "2026-12-01T08:57:16Z",
+    "move_probability_pct": 89.9,
+    "move_direction": "hike",
+    "incremental_expected_bps": 22.5,
+    "implied_rate_pct": 2.72,
+    "cumulative": {
+      "higher": 89.9,
+      "same": 10.1,
+      "lower": 0.0
+    },
+    "incremental_three_way": null,
+    "method_note": "Move probability ist keine isolierte Hike/Hold/Cut-Verteilung."
+  },
+  {
+    "bank": "ECB",
+    "meeting_date": "2027-02-04",
+    "source": "centralbank.watch",
+    "source_url": "https://centralbank.watch/european-central-bank/",
+    "retrieved_at": "2026-12-01T08:57:16Z",
+    "move_probability_pct": 20.8,
+    "move_direction": "hike",
+    "incremental_expected_bps": 5.2,
+    "implied_rate_pct": 2.78,
+    "cumulative": {
+      "higher": 92.0,
+      "same": 8.0,
+      "lower": 0.0
+    },
+    "incremental_three_way": null,
+    "method_note": "Move probability ist keine isolierte Hike/Hold/Cut-Verteilung."
+  },
+  {
+    "bank": "ECB",
+    "meeting_date": "2027-03-18",
+    "source": "centralbank.watch",
+    "source_url": "https://centralbank.watch/european-central-bank/",
+    "retrieved_at": "2026-12-01T08:57:16Z",
+    "move_probability_pct": 52.8,
+    "move_direction": "hike",
+    "incremental_expected_bps": 13.2,
+    "implied_rate_pct": 2.91,
+    "cumulative": {
+      "higher": 96.2,
+      "same": 3.8,
+      "lower": 0.0
+    },
+    "incremental_three_way": null,
+    "method_note": "Move probability ist keine isolierte Hike/Hold/Cut-Verteilung."
+  },
+  {
+    "bank": "ECB",
+    "meeting_date": "2027-04-29",
+    "source": "centralbank.watch",
+    "source_url": "https://centralbank.watch/european-central-bank/",
+    "retrieved_at": "2026-12-01T08:57:16Z",
+    "move_probability_pct": 21.3,
+    "move_direction": "hike",
+    "incremental_expected_bps": 5.3,
+    "implied_rate_pct": 2.96,
+    "cumulative": {
+      "higher": 97.0,
+      "same": 3.0,
+      "lower": 0.0
+    },
+    "incremental_three_way": null,
+    "method_note": "Move probability ist keine isolierte Hike/Hold/Cut-Verteilung."
+  },
+  {
+    "bank": "ECB",
+    "meeting_date": "2027-06-10",
+    "source": "centralbank.watch",
+    "source_url": "https://centralbank.watch/european-central-bank/",
+    "retrieved_at": "2026-12-01T08:57:16Z",
+    "move_probability_pct": 20.0,
+    "move_direction": "hike",
+    "incremental_expected_bps": 5.0,
+    "implied_rate_pct": 3.01,
+    "cumulative": {
+      "higher": 97.6,
+      "same": 2.4,
+      "lower": 0.0
+    },
+    "incremental_three_way": null,
+    "method_note": "Move probability ist keine isolierte Hike/Hold/Cut-Verteilung."
+  },
+  {
+    "bank": "ECB",
+    "meeting_date": "2027-07-22",
+    "source": "centralbank.watch",
+    "source_url": "https://centralbank.watch/european-central-bank/",
+    "retrieved_at": "2026-12-01T08:57:16Z",
+    "move_probability_pct": 18.1,
+    "move_direction": "hike",
+    "incremental_expected_bps": 4.5,
+    "implied_rate_pct": 3.06,
+    "cumulative": {
+      "higher": 98.1,
+      "same": 1.9,
+      "lower": 0.0
+    },
+    "incremental_three_way": null,
+    "method_note": "Move probability ist keine isolierte Hike/Hold/Cut-Verteilung."
+  },
+  {
+    "bank": "ECB",
+    "meeting_date": "2027-09-09",
+    "source": "centralbank.watch",
+    "source_url": "https://centralbank.watch/european-central-bank/",
+    "retrieved_at": "2026-12-01T08:57:16Z",
+    "move_probability_pct": 1.7,
+    "move_direction": "hike",
+    "incremental_expected_bps": 0.4,
+    "implied_rate_pct": 3.06,
+    "cumulative": {
+      "higher": 98.1,
+      "same": 1.9,
+      "lower": 0.0
+    },
+    "incremental_three_way": null,
+    "method_note": "Move probability ist keine isolierte Hike/Hold/Cut-Verteilung."
+  },
+  {
+    "bank": "ECB",
+    "meeting_date": "2027-10-28",
+    "source": "centralbank.watch",
+    "source_url": "https://centralbank.watch/european-central-bank/",
+    "retrieved_at": "2026-12-01T08:57:16Z",
+    "move_probability_pct": 4.4,
+    "move_direction": "hike",
+    "incremental_expected_bps": 1.1,
+    "implied_rate_pct": 3.07,
+    "cumulative": {
+      "higher": 98.2,
+      "same": 1.8,
+      "lower": 0.0
+    },
+    "incremental_three_way": null,
+    "method_note": "Move probability ist keine isolierte Hike/Hold/Cut-Verteilung."
+  },
+  {
+    "bank": "ECB",
+    "meeting_date": "2027-12-16",
+    "source": "centralbank.watch",
+    "source_url": "https://centralbank.watch/european-central-bank/",
+    "retrieved_at": "2026-12-01T08:57:16Z",
+    "move_probability_pct": 10.0,
+    "move_direction": "cut",
+    "incremental_expected_bps": -2.5,
+    "implied_rate_pct": 3.05,
+    "cumulative": {
+      "higher": 96.1,
+      "same": 3.7,
+      "lower": 0.2
+    },
+    "incremental_three_way": null,
+    "method_note": "Move probability ist keine isolierte Hike/Hold/Cut-Verteilung."
+  },
+  {
+    "bank": "BOE",
+    "meeting_date": "2026-12-17",
+    "source": "centralbank.watch",
+    "source_url": "https://centralbank.watch/bank-of-england/",
+    "retrieved_at": "2026-12-01T08:57:16Z",
+    "move_probability_pct": 85.8,
+    "move_direction": "hike",
+    "incremental_expected_bps": 21.4,
+    "implied_rate_pct": 4.21,
+    "cumulative": {
+      "higher": 85.8,
+      "same": 14.2,
+      "lower": 0.0
+    },
+    "incremental_three_way": null,
+    "method_note": "Move probability ist keine isolierte Hike/Hold/Cut-Verteilung."
+  },
+  {
+    "bank": "BOE",
+    "meeting_date": "2027-02-04",
+    "source": "centralbank.watch",
+    "source_url": "https://centralbank.watch/bank-of-england/",
+    "retrieved_at": "2026-12-01T08:57:16Z",
+    "move_probability_pct": 65.5,
+    "move_direction": "hike",
+    "incremental_expected_bps": 16.4,
+    "implied_rate_pct": 4.38,
+    "cumulative": {
+      "higher": 95.1,
+      "same": 4.9,
+      "lower": 0.0
+    },
+    "incremental_three_way": null,
+    "method_note": "Move probability ist keine isolierte Hike/Hold/Cut-Verteilung."
+  },
+  {
+    "bank": "BOE",
+    "meeting_date": "2027-03-18",
+    "source": "centralbank.watch",
+    "source_url": "https://centralbank.watch/bank-of-england/",
+    "retrieved_at": "2026-12-01T08:57:16Z",
+    "move_probability_pct": 61.3,
+    "move_direction": "hike",
+    "incremental_expected_bps": 15.3,
+    "implied_rate_pct": 4.53,
+    "cumulative": {
+      "higher": 98.1,
+      "same": 1.9,
+      "lower": 0.0
+    },
+    "incremental_three_way": null,
+    "method_note": "Move probability ist keine isolierte Hike/Hold/Cut-Verteilung."
+  },
+  {
+    "bank": "BOE",
+    "meeting_date": "2027-04-29",
+    "source": "centralbank.watch",
+    "source_url": "https://centralbank.watch/bank-of-england/",
+    "retrieved_at": "2026-12-01T08:57:16Z",
+    "move_probability_pct": 54.0,
+    "move_direction": "hike",
+    "incremental_expected_bps": 13.5,
+    "implied_rate_pct": 4.67,
+    "cumulative": {
+      "higher": 99.1,
+      "same": 0.9,
+      "lower": 0.0
+    },
+    "incremental_three_way": null,
+    "method_note": "Move probability ist keine isolierte Hike/Hold/Cut-Verteilung."
+  },
+  {
+    "bank": "BOE",
+    "meeting_date": "2027-06-17",
+    "source": "centralbank.watch",
+    "source_url": "https://centralbank.watch/bank-of-england/",
+    "retrieved_at": "2026-12-01T08:57:16Z",
+    "move_probability_pct": 33.5,
+    "move_direction": "hike",
+    "incremental_expected_bps": 8.4,
+    "implied_rate_pct": 4.75,
+    "cumulative": {
+      "higher": 99.4,
+      "same": 0.6,
+      "lower": 0.0
+    },
+    "incremental_three_way": null,
+    "method_note": "Move probability ist keine isolierte Hike/Hold/Cut-Verteilung."
+  },
+  {
+    "bank": "BOE",
+    "meeting_date": "2027-07-29",
+    "source": "centralbank.watch",
+    "source_url": "https://centralbank.watch/bank-of-england/",
+    "retrieved_at": "2026-12-01T08:57:16Z",
+    "move_probability_pct": 26.4,
+    "move_direction": "hike",
+    "incremental_expected_bps": 6.6,
+    "implied_rate_pct": 4.82,
+    "cumulative": {
+      "higher": 99.6,
+      "same": 0.4,
+      "lower": 0.0
+    },
+    "incremental_three_way": null,
+    "method_note": "Move probability ist keine isolierte Hike/Hold/Cut-Verteilung."
+  },
+  {
+    "bank": "BOE",
+    "meeting_date": "2027-09-16",
+    "source": "centralbank.watch",
+    "source_url": "https://centralbank.watch/bank-of-england/",
+    "retrieved_at": "2026-12-01T08:57:16Z",
+    "move_probability_pct": 8.0,
+    "move_direction": "hike",
+    "incremental_expected_bps": 2.0,
+    "implied_rate_pct": 4.84,
+    "cumulative": {
+      "higher": 99.6,
+      "same": 0.4,
+      "lower": 0.0
+    },
+    "incremental_three_way": null,
+    "method_note": "Move probability ist keine isolierte Hike/Hold/Cut-Verteilung."
+  },
+  {
+    "bank": "BOE",
+    "meeting_date": "2027-11-04",
+    "source": "centralbank.watch",
+    "source_url": "https://centralbank.watch/bank-of-england/",
+    "retrieved_at": "2026-12-01T08:57:16Z",
+    "move_probability_pct": 2.3,
+    "move_direction": "hike",
+    "incremental_expected_bps": 0.6,
+    "implied_rate_pct": 4.84,
+    "cumulative": {
+      "higher": 99.6,
+      "same": 0.4,
+      "lower": 0.0
+    },
+    "incremental_three_way": null,
+    "method_note": "Move probability ist keine isolierte Hike/Hold/Cut-Verteilung."
+  },
+  {
+    "bank": "BOE",
+    "meeting_date": "2027-12-16",
+    "source": "centralbank.watch",
+    "source_url": "https://centralbank.watch/bank-of-england/",
+    "retrieved_at": "2026-12-01T08:57:16Z",
+    "move_probability_pct": 12.6,
+    "move_direction": "cut",
+    "incremental_expected_bps": -3.1,
+    "implied_rate_pct": 4.81,
+    "cumulative": {
+      "higher": 99.1,
+      "same": 0.9,
+      "lower": 0.1
+    },
+    "incremental_three_way": null,
+    "method_note": "Move probability ist keine isolierte Hike/Hold/Cut-Verteilung."
+  },
+  {
+    "bank": "RBA",
+    "meeting_date": "2026-12-08",
+    "source": "centralbank.watch",
+    "source_url": "https://centralbank.watch/reserve-bank-of-australia/",
+    "retrieved_at": "2026-12-01T08:57:16Z",
+    "move_probability_pct": 2.6,
+    "move_direction": "cut",
+    "incremental_expected_bps": -0.6,
+    "implied_rate_pct": 4.84,
+    "cumulative": {
+      "higher": 0.0,
+      "same": 97.4,
+      "lower": 2.6
+    },
+    "incremental_three_way": null,
+    "method_note": "Move probability ist keine isolierte Hike/Hold/Cut-Verteilung."
+  },
+  {
+    "bank": "RBA",
+    "meeting_date": "2027-03-23",
+    "source": "centralbank.watch",
+    "source_url": "https://centralbank.watch/reserve-bank-of-australia/",
+    "retrieved_at": "2026-12-01T08:57:16Z",
+    "move_probability_pct": 17.9,
+    "move_direction": "cut",
+    "incremental_expected_bps": -4.5,
+    "implied_rate_pct": 4.8,
+    "cumulative": {
+      "higher": 0.0,
+      "same": 79.3,
+      "lower": 20.7
+    },
+    "incremental_three_way": null,
+    "method_note": "Move probability ist keine isolierte Hike/Hold/Cut-Verteilung."
+  },
+  {
+    "bank": "RBA",
+    "meeting_date": "2027-05-04",
+    "source": "centralbank.watch",
+    "source_url": "https://centralbank.watch/reserve-bank-of-australia/",
+    "retrieved_at": "2026-12-01T08:57:16Z",
+    "move_probability_pct": 21.4,
+    "move_direction": "cut",
+    "incremental_expected_bps": -5.4,
+    "implied_rate_pct": 4.74,
+    "cumulative": {
+      "higher": 0.0,
+      "same": 57.9,
+      "lower": 42.1
+    },
+    "incremental_three_way": null,
+    "method_note": "Move probability ist keine isolierte Hike/Hold/Cut-Verteilung."
+  },
+  {
+    "bank": "RBNZ",
+    "meeting_date": "2027-02-17",
+    "source": "centralbank.watch",
+    "source_url": "https://centralbank.watch/reserve-bank-of-new-zealand/",
+    "retrieved_at": "2026-12-01T08:57:16Z",
+    "move_probability_pct": 100.0,
+    "move_direction": "hike",
+    "incremental_expected_bps": 28.2,
+    "implied_rate_pct": 3.03,
+    "cumulative": {
+      "higher": 100.0,
+      "same": 0.0,
+      "lower": 0.0
+    },
+    "incremental_three_way": null,
+    "method_note": "Move probability ist keine isolierte Hike/Hold/Cut-Verteilung."
+  },
+  {
+    "bank": "BOJ",
+    "meeting_date": "2026-12-17",
+    "source": "centralbank.watch",
+    "source_url": "https://centralbank.watch/bank-of-japan/",
+    "retrieved_at": "2026-12-01T08:57:16Z",
+    "move_probability_pct": 59.5,
+    "move_direction": "hike",
+    "incremental_expected_bps": 14.9,
+    "implied_rate_pct": 1.4,
+    "cumulative": {
+      "higher": 59.5,
+      "same": 40.6,
+      "lower": 0.0
+    },
+    "incremental_three_way": null,
+    "method_note": "Move probability ist keine isolierte Hike/Hold/Cut-Verteilung."
+  },
+  {
+    "bank": "BOJ",
+    "meeting_date": "2027-01-19",
+    "source": "centralbank.watch",
+    "source_url": "https://centralbank.watch/bank-of-japan/",
+    "retrieved_at": "2026-12-01T08:57:16Z",
+    "move_probability_pct": 49.6,
+    "move_direction": "hike",
+    "incremental_expected_bps": 12.4,
+    "implied_rate_pct": 1.52,
+    "cumulative": {
+      "higher": 79.5,
+      "same": 20.5,
+      "lower": 0.0
+    },
+    "incremental_three_way": null,
+    "method_note": "Move probability ist keine isolierte Hike/Hold/Cut-Verteilung."
+  },
+  {
+    "bank": "BOJ",
+    "meeting_date": "2027-03-16",
+    "source": "centralbank.watch",
+    "source_url": "https://centralbank.watch/bank-of-japan/",
+    "retrieved_at": "2026-12-01T08:57:16Z",
+    "move_probability_pct": 32.9,
+    "move_direction": "hike",
+    "incremental_expected_bps": 8.2,
+    "implied_rate_pct": 1.6,
+    "cumulative": {
+      "higher": 86.3,
+      "same": 13.7,
+      "lower": 0.0
+    },
+    "incremental_three_way": null,
+    "method_note": "Move probability ist keine isolierte Hike/Hold/Cut-Verteilung."
+  },
+  {
+    "bank": "BOJ",
+    "meeting_date": "2027-04-28",
+    "source": "centralbank.watch",
+    "source_url": "https://centralbank.watch/bank-of-japan/",
+    "retrieved_at": "2026-12-01T08:57:16Z",
+    "move_probability_pct": 22.6,
+    "move_direction": "hike",
+    "incremental_expected_bps": 5.6,
+    "implied_rate_pct": 1.66,
+    "cumulative": {
+      "higher": 89.4,
+      "same": 10.6,
+      "lower": 0.0
+    },
+    "incremental_three_way": null,
+    "method_note": "Move probability ist keine isolierte Hike/Hold/Cut-Verteilung."
+  },
+  {
+    "bank": "BOJ",
+    "meeting_date": "2027-06-15",
+    "source": "centralbank.watch",
+    "source_url": "https://centralbank.watch/bank-of-japan/",
+    "retrieved_at": "2026-12-01T08:57:16Z",
+    "move_probability_pct": 11.6,
+    "move_direction": "hike",
+    "incremental_expected_bps": 2.9,
+    "implied_rate_pct": 1.69,
+    "cumulative": {
+      "higher": 90.6,
+      "same": 9.4,
+      "lower": 0.0
+    },
+    "incremental_three_way": null,
+    "method_note": "Move probability ist keine isolierte Hike/Hold/Cut-Verteilung."
+  },
+  {
+    "bank": "BOJ",
+    "meeting_date": "2027-07-29",
+    "source": "centralbank.watch",
+    "source_url": "https://centralbank.watch/bank-of-japan/",
+    "retrieved_at": "2026-12-01T08:57:16Z",
+    "move_probability_pct": 57.1,
+    "move_direction": "hike",
+    "incremental_expected_bps": 14.3,
+    "implied_rate_pct": 1.83,
+    "cumulative": {
+      "higher": 96.0,
+      "same": 4.0,
+      "lower": 0.0
+    },
+    "incremental_three_way": null,
+    "method_note": "Move probability ist keine isolierte Hike/Hold/Cut-Verteilung."
+  },
+  {
+    "bank": "SNB",
+    "meeting_date": "2026-12-10",
+    "source": "centralbank.watch",
+    "source_url": "https://centralbank.watch/swiss-national-bank/",
+    "retrieved_at": "2026-12-01T08:57:16Z",
+    "move_probability_pct": 22.5,
+    "move_direction": "hike",
+    "incremental_expected_bps": 5.6,
+    "implied_rate_pct": 0.06,
+    "cumulative": {
+      "higher": 22.5,
+      "same": 77.5,
+      "lower": 0.0
+    },
+    "incremental_three_way": null,
+    "method_note": "Move probability ist keine isolierte Hike/Hold/Cut-Verteilung."
+  },
+  {
+    "bank": "SNB",
+    "meeting_date": "2027-03-18",
+    "source": "centralbank.watch",
+    "source_url": "https://centralbank.watch/swiss-national-bank/",
+    "retrieved_at": "2026-12-01T08:57:16Z",
+    "move_probability_pct": 75.0,
+    "move_direction": "hike",
+    "incremental_expected_bps": 18.8,
+    "implied_rate_pct": 0.24,
+    "cumulative": {
+      "higher": 80.6,
+      "same": 19.4,
+      "lower": 0.0
+    },
+    "incremental_three_way": null,
+    "method_note": "Move probability ist keine isolierte Hike/Hold/Cut-Verteilung."
+  },
+  {
+    "bank": "SNB",
+    "meeting_date": "2027-06-24",
+    "source": "centralbank.watch",
+    "source_url": "https://centralbank.watch/swiss-national-bank/",
+    "retrieved_at": "2026-12-01T08:57:16Z",
+    "move_probability_pct": 75.8,
+    "move_direction": "hike",
+    "incremental_expected_bps": 19.0,
+    "implied_rate_pct": 0.43,
+    "cumulative": {
+      "higher": 95.3,
+      "same": 4.7,
+      "lower": 0.0
+    },
+    "incremental_three_way": null,
+    "method_note": "Move probability ist keine isolierte Hike/Hold/Cut-Verteilung."
+  },
+  {
+    "bank": "SNB",
+    "meeting_date": "2027-09-23",
+    "source": "centralbank.watch",
+    "source_url": "https://centralbank.watch/swiss-national-bank/",
+    "retrieved_at": "2026-12-01T08:57:16Z",
+    "move_probability_pct": 38.7,
+    "move_direction": "hike",
+    "incremental_expected_bps": 9.7,
+    "implied_rate_pct": 0.53,
+    "cumulative": {
+      "higher": 97.1,
+      "same": 2.9,
+      "lower": 0.0
+    },
+    "incremental_three_way": null,
+    "method_note": "Move probability ist keine isolierte Hike/Hold/Cut-Verteilung."
+  },
+  {
+    "bank": "SNB",
+    "meeting_date": "2027-12-16",
+    "source": "centralbank.watch",
+    "source_url": "https://centralbank.watch/swiss-national-bank/",
+    "retrieved_at": "2026-12-01T08:57:16Z",
+    "move_probability_pct": 16.7,
+    "move_direction": "hike",
+    "incremental_expected_bps": 4.2,
+    "implied_rate_pct": 0.57,
+    "cumulative": {
+      "higher": 97.6,
+      "same": 2.4,
+      "lower": 0.0
+    },
+    "incremental_three_way": null,
+    "method_note": "Move probability ist keine isolierte Hike/Hold/Cut-Verteilung."
   }
 ]
