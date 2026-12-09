@@ -1,49 +1,6 @@
 {
-  "retrieved_at": "2026-12-09T04:13:05.016819+00:00",
+  "retrieved_at": "2026-12-09T21:29:25.190931+00:00",
   "records": [
-    {
-      "bank": "BOC",
-      "meeting_date": "2026-12-09",
-      "source_type": "prediction_market",
-      "source": "Polymarket public Gamma API",
-      "source_url": "https://polymarket.com/event/bank-of-canada-decision-in-december-20260908230600011",
-      "event_slug": "bank-of-canada-decision-in-december-20260908230600011",
-      "event_volume_usd": 627242.338618,
-      "probabilities_pct": {
-        "hike": 97.75,
-        "hold": 2.5,
-        "cut": 0.1
-      },
-      "raw_sum_pct": 100.35,
-      "markets": [
-        {
-          "market_id": "4393415",
-          "question": "Will the Bank of Canada increase the target for the overnight rate by 50+ bps at the December interest rate announcement?",
-          "yes_price": 0.0005
-        },
-        {
-          "market_id": "4393418",
-          "question": "Will the Bank of Canada increase the target for the overnight rate by 25 bps at the December interest rate announcement?",
-          "yes_price": 0.977
-        },
-        {
-          "market_id": "4393420",
-          "question": "Will the Bank of Canada make no change to the target for the overnight rate at the December interest rate announcement?",
-          "yes_price": 0.025
-        },
-        {
-          "market_id": "4393422",
-          "question": "Will the Bank of Canada decrease the target for the overnight rate by 25 bps at the December interest rate announcement?",
-          "yes_price": 0.0005
-        },
-        {
-          "market_id": "4393425",
-          "question": "Will the Bank of Canada decrease the target for the overnight rate by 50+ bps at the December interest rate announcement?",
-          "yes_price": 0.0005
-        }
-      ],
-      "method_note": "YES share prices are prediction-market prices, not CORRA/OIS-implied probabilities. May include spreads and illiquidity."
-    },
     {
       "bank": "BOC",
       "meeting_date": "2027-01-27",
@@ -51,38 +8,38 @@
       "source": "Polymarket public Gamma API",
       "source_url": "https://polymarket.com/event/bank-of-canada-decision-in-january-2027",
       "event_slug": "bank-of-canada-decision-in-january-2027",
-      "event_volume_usd": 28234.014097000007,
+      "event_volume_usd": 32460.346194000005,
       "probabilities_pct": {
-        "hike": 40.05,
-        "hold": 56.5,
-        "cut": 3.85
+        "hike": 25.9,
+        "hold": 72.0,
+        "cut": 1.8
       },
-      "raw_sum_pct": 100.4,
+      "raw_sum_pct": 99.7,
       "markets": [
         {
           "market_id": "6404206",
           "question": "Will the Bank of Canada decrease the target for the overnight rate by 50+ bps at the January interest rate announcement?",
-          "yes_price": 0.019
+          "yes_price": 0.0115
         },
         {
           "market_id": "6404207",
           "question": "Will the Bank of Canada decrease the target for the overnight rate by 25 bps at the January interest rate announcement?",
-          "yes_price": 0.0195
+          "yes_price": 0.0065
         },
         {
           "market_id": "6404208",
           "question": "Will the Bank of Canada make no change to the target for the overnight rate at the January interest rate announcement?",
-          "yes_price": 0.565
+          "yes_price": 0.72
         },
         {
           "market_id": "6404209",
           "question": "Will the Bank of Canada increase the target for the overnight rate by 25 bps at the January interest rate announcement?",
-          "yes_price": 0.365
+          "yes_price": 0.25
         },
         {
           "market_id": "6404210",
           "question": "Will the Bank of Canada increase the target for the overnight rate by 50+ bps at the January interest rate announcement?",
-          "yes_price": 0.0355
+          "yes_price": 0.009
         }
       ],
       "method_note": "YES share prices are prediction-market prices, not CORRA/OIS-implied probabilities. May include spreads and illiquidity."
@@ -94,43 +51,45 @@
       "source": "Polymarket public Gamma API",
       "source_url": "https://polymarket.com/event/bank-of-canada-decision-in-march-2027",
       "event_slug": "bank-of-canada-decision-in-march-2027",
-      "event_volume_usd": 23680.742958,
+      "event_volume_usd": 24381.353091000004,
       "probabilities_pct": {
-        "hike": 33.85,
-        "hold": 65.5,
-        "cut": 6.4
+        "hike": 38.25,
+        "hold": 59.5,
+        "cut": 5.6
       },
-      "raw_sum_pct": 105.75,
+      "raw_sum_pct": 103.35,
       "markets": [
         {
           "market_id": "6404257",
           "question": "Will the Bank of Canada decrease the target for the overnight rate by 50+ bps at the March interest rate announcement?",
-          "yes_price": 0.0265
+          "yes_price": 0.023
         },
         {
           "market_id": "6404258",
           "question": "Will the Bank of Canada decrease the target for the overnight rate by 25 bps at the March interest rate announcement?",
-          "yes_price": 0.0375
+          "yes_price": 0.033
         },
         {
           "market_id": "6404259",
           "question": "Will the Bank of Canada make no change to the target for the overnight rate at the March interest rate announcement?",
-          "yes_price": 0.655
+          "yes_price": 0.595
         },
         {
           "market_id": "6404260",
           "question": "Will the Bank of Canada increase the target for the overnight rate by 25 bps at the March interest rate announcement?",
-          "yes_price": 0.29
+          "yes_price": 0.36
         },
         {
           "market_id": "6404261",
           "question": "Will the Bank of Canada increase the target for the overnight rate by 50+ bps at the March interest rate announcement?",
-          "yes_price": 0.0485
+          "yes_price": 0.0225
         }
       ],
       "method_note": "YES share prices are prediction-market prices, not CORRA/OIS-implied probabilities. May include spreads and illiquidity."
     }
   ],
-  "errors": {},
-  "status": "ok"
+  "errors": {
+    "2026-12-09": "Market not active"
+  },
+  "status": "partial"
 }
