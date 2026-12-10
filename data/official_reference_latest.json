@@ -1,12 +1,12 @@
 {
-  "retrieved_at": "2026-12-08T23:45:53Z",
+  "retrieved_at": "2026-12-10T03:36:58Z",
   "records": [
     {
       "bank": "BOC",
       "rate_type": "overnight_benchmark",
       "rate_name": "CORRA",
       "rate_pct": 2.5,
-      "as_of_date": "2026-12-07",
+      "as_of_date": "2026-12-08",
       "source": "https://www.bankofcanada.ca/valet/observations/AVG.INTWO/json?recent=10"
     },
     {
@@ -14,16 +14,12 @@
       "rate_type": "policy_target",
       "rate_name": "Cash Rate Target",
       "rate_pct": 4.85,
-      "as_of_date": "2026-11-04",
+      "as_of_date": "2026-12-09",
       "source": "https://www.rba.gov.au/cash-rate-target-overview.html"
     }
   ],
-  "errors": {
-    "RBA": "Invalid RBA cash rate observation"
-  },
-  "status": "partial",
+  "errors": {},
+  "status": "ok",
   "note": "These are official benchmark/target rates, NOT futures-implied rates or meeting probabilities.",
-  "stale_banks": [
-    "RBA"
-  ]
+  "stale_banks": []
 }
