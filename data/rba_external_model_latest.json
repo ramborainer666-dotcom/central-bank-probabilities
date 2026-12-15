@@ -1,6 +1,6 @@
 {
-  "retrieved_at": "2026-12-11T23:57:18.675292+00:00",
-  "source_asof_utc": "2026-12-11T12:02:16+00:00",
+  "retrieved_at": "2026-12-15T02:49:28.237054+00:00",
+  "source_asof_utc": "2026-12-14T10:45:40+00:00",
   "source": "https://rbaratewatch.com/data/latest.json",
   "attribution": "RBA Rate Watch · CC BY 4.0",
   "license": "https://creativecommons.org/licenses/by/4.0/",
@@ -10,161 +10,161 @@
     {
       "bank": "RBA",
       "meeting_date": "2027-02-09",
-      "implied_rate_pct": 4.8506,
-      "expected_move_bps": 0.1,
+      "implied_rate_pct": 4.8358,
+      "expected_move_bps": -1.4,
       "probabilities_pct": {
-        "cut": 11.22,
-        "hold": 77.56,
-        "hike": 11.22
+        "cut": 15.08,
+        "hold": 75.72,
+        "hike": 9.2
       },
       "five_outcome_probabilities_pct": {
         "cut_50": 0.0,
-        "cut_25": 11.22,
-        "hold": 77.56,
-        "hike_25": 10.98,
-        "hike_50": 0.24
+        "cut_25": 15.08,
+        "hold": 75.72,
+        "hike_25": 9.01,
+        "hike_50": 0.19
       },
-      "source_asof_utc": "2026-12-11T12:02:16+00:00",
+      "source_asof_utc": "2026-12-14T10:45:40+00:00",
       "method": "RBA Rate Watch model v1.0"
     },
     {
       "bank": "RBA",
       "meeting_date": "2027-03-23",
-      "implied_rate_pct": 4.7774,
-      "expected_move_bps": -7.3,
+      "implied_rate_pct": 4.7719,
+      "expected_move_bps": -6.4,
       "probabilities_pct": {
-        "cut": 34.28,
-        "hold": 60.85,
-        "hike": 4.87
+        "cut": 30.88,
+        "hold": 63.92,
+        "hike": 5.2
       },
       "five_outcome_probabilities_pct": {
         "cut_50": 0.0,
-        "cut_25": 34.28,
-        "hold": 60.85,
-        "hike_25": 4.75,
+        "cut_25": 30.88,
+        "hold": 63.92,
+        "hike_25": 5.08,
         "hike_50": 0.12
       },
-      "source_asof_utc": "2026-12-11T12:02:16+00:00",
+      "source_asof_utc": "2026-12-14T10:45:40+00:00",
       "method": "RBA Rate Watch model v1.0"
     },
     {
       "bank": "RBA",
       "meeting_date": "2027-05-04",
-      "implied_rate_pct": 4.6942,
-      "expected_move_bps": -8.3,
+      "implied_rate_pct": 4.6752,
+      "expected_move_bps": -9.7,
       "probabilities_pct": {
-        "cut": 38.09,
-        "hold": 57.24,
-        "hike": 4.67
+        "cut": 43.47,
+        "hold": 51.93,
+        "hike": 4.6
       },
       "five_outcome_probabilities_pct": {
         "cut_50": 0.0,
-        "cut_25": 38.09,
-        "hold": 57.24,
-        "hike_25": 4.53,
-        "hike_50": 0.14
+        "cut_25": 43.47,
+        "hold": 51.93,
+        "hike_25": 4.4,
+        "hike_50": 0.2
       },
-      "source_asof_utc": "2026-12-11T12:02:16+00:00",
+      "source_asof_utc": "2026-12-14T10:45:40+00:00",
       "method": "RBA Rate Watch model v1.0"
     },
     {
       "bank": "RBA",
       "meeting_date": "2027-06-22",
-      "implied_rate_pct": 4.6226,
-      "expected_move_bps": -7.2,
+      "implied_rate_pct": 4.5922,
+      "expected_move_bps": -8.3,
       "probabilities_pct": {
-        "cut": 33.68,
-        "hold": 61.4,
-        "hike": 4.92
+        "cut": 38.01,
+        "hold": 57.32,
+        "hike": 4.67
       },
       "five_outcome_probabilities_pct": {
         "cut_50": 0.0,
-        "cut_25": 33.68,
-        "hold": 61.4,
-        "hike_25": 4.8,
-        "hike_50": 0.12
+        "cut_25": 38.01,
+        "hold": 57.32,
+        "hike_25": 4.53,
+        "hike_50": 0.14
       },
-      "source_asof_utc": "2026-12-11T12:02:16+00:00",
+      "source_asof_utc": "2026-12-14T10:45:40+00:00",
       "method": "RBA Rate Watch model v1.0"
     },
     {
       "bank": "RBA",
       "meeting_date": "2027-08-10",
-      "implied_rate_pct": 4.542,
-      "expected_move_bps": -8.1,
+      "implied_rate_pct": 4.5169,
+      "expected_move_bps": -7.5,
       "probabilities_pct": {
-        "cut": 37.09,
-        "hold": 58.19,
-        "hike": 4.72
+        "cut": 35.07,
+        "hold": 60.1,
+        "hike": 4.83
       },
       "five_outcome_probabilities_pct": {
         "cut_50": 0.0,
-        "cut_25": 37.09,
-        "hold": 58.19,
-        "hike_25": 4.58,
-        "hike_50": 0.14
+        "cut_25": 35.07,
+        "hold": 60.1,
+        "hike_25": 4.7,
+        "hike_50": 0.13
       },
-      "source_asof_utc": "2026-12-11T12:02:16+00:00",
+      "source_asof_utc": "2026-12-14T10:45:40+00:00",
       "method": "RBA Rate Watch model v1.0"
     },
     {
       "bank": "RBA",
       "meeting_date": "2027-09-21",
-      "implied_rate_pct": 4.4577,
-      "expected_move_bps": -8.4,
+      "implied_rate_pct": 4.4221,
+      "expected_move_bps": -9.5,
       "probabilities_pct": {
-        "cut": 38.52,
-        "hold": 56.82,
-        "hike": 4.66
+        "cut": 42.7,
+        "hold": 52.7,
+        "hike": 4.6
       },
       "five_outcome_probabilities_pct": {
         "cut_50": 0.0,
-        "cut_25": 38.52,
-        "hold": 56.82,
-        "hike_25": 4.51,
-        "hike_50": 0.15
+        "cut_25": 42.7,
+        "hold": 52.7,
+        "hike_25": 4.41,
+        "hike_50": 0.19
       },
-      "source_asof_utc": "2026-12-11T12:02:16+00:00",
+      "source_asof_utc": "2026-12-14T10:45:40+00:00",
       "method": "RBA Rate Watch model v1.0"
     },
     {
       "bank": "RBA",
       "meeting_date": "2027-11-02",
-      "implied_rate_pct": 4.3584,
+      "implied_rate_pct": 4.3234,
       "expected_move_bps": -9.9,
       "probabilities_pct": {
-        "cut": 44.54,
-        "hold": 50.85,
-        "hike": 4.61
+        "cut": 44.3,
+        "hold": 51.1,
+        "hike": 4.6
       },
       "five_outcome_probabilities_pct": {
         "cut_50": 0.01,
-        "cut_25": 44.53,
-        "hold": 50.85,
+        "cut_25": 44.29,
+        "hold": 51.1,
         "hike_25": 4.39,
-        "hike_50": 0.22
+        "hike_50": 0.21
       },
-      "source_asof_utc": "2026-12-11T12:02:16+00:00",
+      "source_asof_utc": "2026-12-14T10:45:40+00:00",
       "method": "RBA Rate Watch model v1.0"
     },
     {
       "bank": "RBA",
       "meeting_date": "2027-12-14",
-      "implied_rate_pct": 4.2975,
-      "expected_move_bps": -6.1,
+      "implied_rate_pct": 4.2807,
+      "expected_move_bps": -4.3,
       "probabilities_pct": {
-        "cut": 29.81,
-        "hold": 64.86,
-        "hike": 5.33
+        "cut": 23.64,
+        "hold": 69.93,
+        "hike": 6.43
       },
       "five_outcome_probabilities_pct": {
         "cut_50": 0.0,
-        "cut_25": 29.81,
-        "hold": 64.86,
-        "hike_25": 5.21,
-        "hike_50": 0.12
+        "cut_25": 23.64,
+        "hold": 69.93,
+        "hike_25": 6.3,
+        "hike_50": 0.13
       },
-      "source_asof_utc": "2026-12-11T12:02:16+00:00",
+      "source_asof_utc": "2026-12-14T10:45:40+00:00",
       "method": "RBA Rate Watch model v1.0"
     }
   ],
