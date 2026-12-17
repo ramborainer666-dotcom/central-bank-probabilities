@@ -1,5 +1,5 @@
 {
-  "retrieved_at": "2026-12-16T17:27:27.925954+00:00",
+  "retrieved_at": "2026-12-17T00:59:03.604360+00:00",
   "records": [
     {
       "bank": "BOC",
@@ -10,8 +10,8 @@
       "event_slug": "bank-of-canada-decision-in-january-2027",
       "event_volume_usd": 46662.313184,
       "probabilities_pct": {
-        "hike": 15.35,
-        "hold": 83.0,
+        "hike": 14.85,
+        "hold": 83.5,
         "cut": 0.95
       },
       "raw_sum_pct": 99.3,
@@ -29,12 +29,12 @@
         {
           "market_id": "6404208",
           "question": "Will the Bank of Canada make no change to the target for the overnight rate at the January interest rate announcement?",
-          "yes_price": 0.83
+          "yes_price": 0.835
         },
         {
           "market_id": "6404209",
           "question": "Will the Bank of Canada increase the target for the overnight rate by 25 bps at the January interest rate announcement?",
-          "yes_price": 0.15
+          "yes_price": 0.145
         },
         {
           "market_id": "6404210",
@@ -53,11 +53,11 @@
       "event_slug": "bank-of-canada-decision-in-march-2027",
       "event_volume_usd": 31028.545013,
       "probabilities_pct": {
-        "hike": 29.75,
-        "hold": 70.0,
+        "hike": 27.75,
+        "hold": 69.0,
         "cut": 3.35
       },
-      "raw_sum_pct": 103.1,
+      "raw_sum_pct": 100.1,
       "markets": [
         {
           "market_id": "6404257",
@@ -72,12 +72,12 @@
         {
           "market_id": "6404259",
           "question": "Will the Bank of Canada make no change to the target for the overnight rate at the March interest rate announcement?",
-          "yes_price": 0.7
+          "yes_price": 0.69
         },
         {
           "market_id": "6404260",
           "question": "Will the Bank of Canada increase the target for the overnight rate by 25 bps at the March interest rate announcement?",
-          "yes_price": 0.285
+          "yes_price": 0.265
         },
         {
           "market_id": "6404261",
