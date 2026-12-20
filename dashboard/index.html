@@ -54,6 +54,25 @@ main{max-width:1600px}
 @media(max-width:800px){.workspace{grid-template-columns:1fr}.bank-sidebar{position:static;max-height:45vh}.bank-sidebar .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.path-panel{width:100%}}
 @media(max-width:520px){.bank-sidebar .grid{grid-template-columns:1fr}}
 
+
+.repricing-panel{margin-top:0}
+.repricing-controls{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.repricing-caption{color:var(--muted);font-size:12px;line-height:1.55}
+.repricing-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.repricing-stat{background:#121f30;border:1px solid var(--edge);border-radius:9px;padding:12px}
+.repricing-stat strong{font-size:19px}
+.repricing-table{width:100%;border-collapse:separate;border-spacing:3px;font-size:12px}
+.repricing-table th{color:var(--muted);white-space:nowrap}
+.repricing-table td,.repricing-table th{padding:9px 5px;text-align:center;border:0}
+.repricing-table td:first-child,.repricing-table th:first-child{text-align:left}
+.repricing-cell{display:block;border-radius:6px;padding:10px 3px;font-variant-numeric:tabular-nums;font-weight:650}
+.repricing-no-data{color:var(--muted);font-weight:400;background:#17202c}
+.repricing-note{background:#111b2a;border:1px solid var(--edge);border-radius:9px;padding:12px;line-height:1.6;white-space:pre-line}
+#weeklyCurve{height:260px}
+.repricing-legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--muted)}
+.repricing-legend span:before{content:"";display:inline-block;width:15px;height:4px;border-radius:2px;background:var(--legend-color);vertical-align:middle;margin-right:5px;opacity:var(--legend-opacity,1)}
+@media(max-width:650px){.repricing-summary{grid-template-columns:1fr}.repricing-table{font-size:11px}.repricing-table td{padding:4px 1px}.repricing-cell{padding:9px 1px}}
+
 </style></head>
 <body>
 <header><h1>Central Bank Probability Monitor</h1><div id="status" class="muted">Lade Daten…</div></header>
@@ -71,6 +90,25 @@ main{max-width:1600px}
 <button class="choice" data-meeting="1">Meeting 2</button>
 <button class="choice" data-meeting="2">Meeting 3</button>
 </div></div>
+<section class="panel repricing-panel">
+<div class="repricing-controls"><h2>Weekly Central Bank Repricing · letzte 7 Tage</h2>
+<div class="buttons"><button class="choice selected" data-reprice-horizon="6">6M-Ranking</button><button class="choice" data-reprice-horizon="12">12M-Ranking</button></div></div>
+<p class="repricing-caption">Veränderung des erwarteten Zinspfads in Basispunkten, jeweils zum identischen relativen Zukunftshorizont. Kein Vergleich unterschiedlicher Wahrscheinlichkeitsmodelle.</p>
+<div id="repricingSummary" class="repricing-summary"></div><div id="repricingHeatmap"></div>
+<p id="repricingCoverage" class="repricing-caption"></p></section>
+<section class="panel"><div class="row"><h2>Policy-Rate-Kurve · aktuell gegen vor 7 Tagen</h2><span id="repricingCurveBank" class="muted"></span></div>
+<canvas id="weeklyCurve" role="img" aria-label="Zinspfad aktuell und vor sieben Tagen"></canvas>
+<div id="weeklyCurveLegend" class="repricing-legend"></div>
+<p id="weeklyCurveNote" class="repricing-caption"></p></section>
+<section class="panel"><div class="row"><h2>Wöchentliche FX-Notiz</h2><button class="choice" id="copyWeeklyNote">Notiz kopieren</button></div>
+<div class="repricing-note" id="weeklyNote">Berechne Wochenvergleich …</div>
+<h2 style="margin-top:18px">Relative Veränderung der Zinserwartungen</h2>
+<div class="row"><p class="repricing-caption">Δ Erwartung Basiswährung minus Δ Erwartung Kurswährung (bp).</p>
+<div class="buttons"><button class="choice selected" data-fx-horizon="6">6M</button><button class="choice" data-fx-horizon="12">12M</button></div></div>
+<div id="repricingFX"></div></section>
+<section class="panel"><h2>Hike / Hold / Cut · Wochenveränderung beim nächsten Meeting</h2>
+<p class="repricing-caption">Veränderungen in Prozentpunkten (pp), nur für dasselbe Meeting derselben Quelle. Central Bank Watch = kumuliert, RBA = isoliertes Modell, BoC = Prognosemarkt.</p>
+<div id="repricingMeetings"></div></section>
 <section class="panel history-panel">
 <div class="row"><h2>Historische Hike-Wahrscheinlichkeit · gleiches Meeting</h2>
 <div class="buttons">
@@ -99,6 +137,7 @@ main{max-width:1600px}
 <section class="panel"><h2>Transparenz der Datenquellen</h2><div id="sourceInfo" class="muted"></div></section>
 </div></div>
 </main>
+<script src="repricing.js"></script>
 <script>
 const BANKS=['FED','ECB','BOE','BOC','RBA','RBNZ','BOJ','SNB'];
 const COLORS={FED:'#3B82D6',ECB:'#7030A0',BOE:'#FF0000',BOC:'#70AD47',RBA:'#ED7D31',RBNZ:'#9900CC',BOJ:'#FFFF00',SNB:'#00B0F0'};
