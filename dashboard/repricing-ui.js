@@ -30,26 +30,6 @@ function renderSummary(){
  document.querySelector("#repricingCoverage").textContent='Rückblick: '+periodWeeks+' Woche(n) (ca. '+(7*periodWeeks)+' Tage). Vergleichsdaten bei '+snapshots+'/8 Banken. '+rank.coverage+
  '/8 mit gültigem '+rankMonths+'M-Vergleich. Grün = hawkisher, Rot = dovisher. BoC nur als pp-Veränderung. Keine Extrapolation fehlender Laufzeiten.';
 }
-function drawWeeklyCurve(){
- if(!report)return;
- const b=bank,r=report.rates[b];
- document.querySelector("#repricingCurveBank").textContent=labels[b];
- if(!r){
-   plot(document.querySelector("#weeklyCurve"),[],{empty:"Kein vergleichbarer Zinspfad für diese Zentralbank"});
-   document.querySelector("#weeklyCurveLegend").innerHTML="";
-   document.querySelector("#weeklyCurveNote").textContent=b==="BOC"?"BoC: Prognosemarkt, kein CORRA-Zinspfad. Prozentpunkt-Veränderung weiter unten.":"Für "+periodWeeks+" Woche(n) fehlen Vergleichssnapshot oder verlässliche Laufzeitpunkte.";
-   return;
- }
- const ts=Date.now();
- const make=which=>Repricing.MONTHS.map(m=>({x:Repricing.addMonths(ts,m),y:r.curves[which][m]})).filter(p=>val(p.y));
- plot(document.querySelector("#weeklyCurve"),[
-   {color:COLORS[b],points:make("current")},
-   {color:COLORS[b],points:make("previous"),alpha:.35,lineWidth:2}],{suffix:"bp"});
- document.querySelector("#weeklyCurveLegend").innerHTML='<span style="--legend-color:'+COLORS[b]+'">Letzter Snapshot</span> <span style="--legend-color:'+COLORS[b]+';--legend-opacity:.35">Vor '+periodWeeks+' Woche(n)</span>';
- document.querySelector("#weeklyCurveNote").textContent='Aktueller Snapshot: '+germanDate(Date.parse(r.latestAt))+
- '; Vergleich: '+germanDate(Date.parse(r.previousAt))+' ('+r.elapsedDays.toFixed(1).replace(".",",")+
- ' Tage). Relativer Vorwärtshorizont ab dem jeweiligen Snapshot. Kurven außerhalb der Datenabdeckung nicht fortgesetzt.';
-}
 function renderFx(){
  const pairs=["EURUSD","GBPUSD","USDJPY","EURJPY","AUDNZD","AUDJPY","GBPCHF","EURCHF","NZDUSD","AUDUSD","CADJPY","AUDCAD"];
  const rows=pairs.map(pair=>{
@@ -61,20 +41,11 @@ function renderFx(){
  document.querySelector("#repricingFX").innerHTML='<table><tr><th>FX-Paar</th><th style="text-align:right">Δ relativer '+fxMonths+'M-Zinspfad</th></tr>'+
  rows+'</table><p class="repricing-caption">Unterschiedliche Quellenmethoden (besonders RBA) begrenzen die Vergleichbarkeit. Keine FX-Kursprognose.</p>';
 }
-function renderMeetings(){
- const rows=Repricing.BANKS.map(b=>{
-  const x=report.meetings[b];
-  if(!x?.delta)return '<tr><td><strong>'+b+'</strong></td><td colspan="4" class="muted">'+html(x?.reason||"Nicht verfügbar")+'</td></tr>';
-  const type=x.source==="prediction_market"?"Prognosemarkt":x.source==="futures_model"?"isoliertes Futures-Modell":"kumulierte Wahrscheinlichkeit";
-  return '<tr><td><strong>'+b+'</strong><div class="repricing-caption">'+type+'</div></td>'+
-    '<td>'+html(x.meetingDate)+'</td><td class="num">'+signed(x.delta.hike)+' pp</td><td class="num">'+signed(x.delta.hold)+
-    ' pp</td><td class="num">'+signed(x.delta.cut)+' pp</td></tr>';
- }).join("");
- document.querySelector("#repricingMeetings").innerHTML='<div style="overflow-x:auto"><table><tr><th>Bank / Messgröße</th><th>Meeting</th><th>Δ Hike</th><th>Δ Hold</th><th>Δ Cut</th></tr>'+rows+'</table></div>';
-}
 function render(){
  if(!report)return;
- renderSummary();drawWeeklyCurve();renderMeetings();renderFx();
+ renderSummary();renderFx();
+ window.bankMeetingRepricing=report;
+ if(typeof renderCards==="function")renderCards();
 }
 async function load(){
  if(!window.Repricing){document.querySelector("#repricingCoverage").textContent="Repricing-Modul konnte nicht geladen werden.";return;}
@@ -101,8 +72,6 @@ for(const btn of document.querySelectorAll("[data-period-weeks]")){
     b.setAttribute("aria-pressed",String(active));
   });
   document.querySelector("#repricePeriodTitle").textContent="letzte "+periodWeeks+" Woche(n)";
-  document.querySelector("#weeklyCurvePeriod").textContent="vor "+periodWeeks+" Woche(n)";
-  document.querySelector("#meetingChangePeriod").textContent="Rückblick "+periodWeeks+" Woche(n)";
   report=Repricing.build(loadedData,Date.now(),periodWeeks);
   render();
  });
@@ -121,6 +90,5 @@ for(const btn of document.querySelectorAll("[data-fx-horizon]")){
   renderFx();
  });
 }
-window.renderWeeklyRepricingCurve=drawWeeklyCurve;
 load();
 })();
