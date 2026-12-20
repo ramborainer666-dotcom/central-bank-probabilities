@@ -91,12 +91,21 @@ main{max-width:1600px}
 <button class="choice" data-meeting="2">Meeting 3</button>
 </div></div>
 <section class="panel repricing-panel">
-<div class="repricing-controls"><h2>Weekly Central Bank Repricing · letzte 7 Tage</h2>
+<div class="repricing-controls"><h2>Central Bank Repricing · <span id="repricePeriodTitle">letzte 1 Woche</span></h2>
 <div class="buttons"><button class="choice selected" data-reprice-horizon="6">6M-Ranking</button><button class="choice" data-reprice-horizon="12">12M-Ranking</button></div></div>
+<div class="row"><strong class="repricing-caption">Vergangener Zeitraum:</strong>
+<div class="buttons" role="group" aria-label="Rückblick auswählen">
+<button class="choice selected" data-period-weeks="1" aria-pressed="true">1 Woche</button>
+<button class="choice" data-period-weeks="2" aria-pressed="false">2 Wochen</button>
+<button class="choice" data-period-weeks="3" aria-pressed="false">3 Wochen</button>
+<button class="choice" data-period-weeks="4" aria-pressed="false">4 Wochen</button>
+<button class="choice" data-period-weeks="6" aria-pressed="false">6 Wochen</button>
+<button class="choice" data-period-weeks="8" aria-pressed="false">8 Wochen</button>
+</div></div>
 <p class="repricing-caption">Veränderung des erwarteten Zinspfads in Basispunkten, jeweils zum identischen relativen Zukunftshorizont. Kein Vergleich unterschiedlicher Wahrscheinlichkeitsmodelle.</p>
 <div id="repricingSummary" class="repricing-summary"></div><div id="repricingHeatmap"></div>
 <p id="repricingCoverage" class="repricing-caption"></p></section>
-<section class="panel"><div class="row"><h2>Policy-Rate-Kurve · aktuell gegen vor 7 Tagen</h2><span id="repricingCurveBank" class="muted"></span></div>
+<section class="panel"><div class="row"><h2>Policy-Rate-Kurve · aktuell gegen <span id="weeklyCurvePeriod">vor 1 Woche</span></h2><span id="repricingCurveBank" class="muted"></span></div>
 <canvas id="weeklyCurve" role="img" aria-label="Zinspfad aktuell und vor sieben Tagen"></canvas>
 <div id="weeklyCurveLegend" class="repricing-legend"></div>
 <p id="weeklyCurveNote" class="repricing-caption"></p></section>
@@ -106,7 +115,7 @@ main{max-width:1600px}
 <div class="row"><p class="repricing-caption">Δ Erwartung Basiswährung minus Δ Erwartung Kurswährung (bp).</p>
 <div class="buttons"><button class="choice selected" data-fx-horizon="6">6M</button><button class="choice" data-fx-horizon="12">12M</button></div></div>
 <div id="repricingFX"></div></section>
-<section class="panel"><h2>Hike / Hold / Cut · Wochenveränderung beim nächsten Meeting</h2>
+<section class="panel"><h2>Hike / Hold / Cut · Veränderung beim nächsten Meeting · <span id="meetingChangePeriod">Rückblick 1 Woche</span></h2>
 <p class="repricing-caption">Veränderungen in Prozentpunkten (pp), nur für dasselbe Meeting derselben Quelle. Central Bank Watch = kumuliert, RBA = isoliertes Modell, BoC = Prognosemarkt.</p>
 <div id="repricingMeetings"></div></section>
 <section class="panel history-panel">
