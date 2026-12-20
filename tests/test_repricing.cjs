@@ -51,3 +51,13 @@ test("no extrapolation after last priced meeting; FX null on missing leg",()=>{
  assert.equal(R.relative("EURUSD",{ECB:{changes:{6:12}},FED:{changes:{6:4}}},6),8);
  assert.equal(R.relative("EURJPY",{ECB:{changes:{6:12}}},6),null);
 });
+
+test("ranking never labels a positive bp shift as dovish",()=>{
+ const t=Date.parse("2026-12-18T12:00:00Z");
+ const old=t-7*DAY;
+ const a=[row("FED",t,"2027-01-27",4.25,25),row("FED",t,"2027-08-01",4.5,25)];
+ const b=[row("FED",old,"2027-01-27",4.1,10),row("FED",old,"2027-08-01",4.2,10)];
+ const results=R.build({mainLatest:{retrieved_at:new Date(t).toISOString(),records:a},mainHistory:[...a,...b]},t+DAY);
+ assert.equal(results.rankings[6].top.bank,"FED");
+ assert.equal(results.rankings[6].bottom,null);
+});
