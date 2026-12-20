@@ -147,11 +147,21 @@ function build(data,now=Date.now(),weeks=1){
  }));
  return {grouped,pairs,rates,meetings,rankings,now,weeks};
 }
+function sortedFxChanges(pairs,rates,month){
+ return pairs.map(pair=>({pair,change:relative(pair,rates,month)}))
+   .sort((a,b)=>{
+     const av=numeric(a.change),bv=numeric(b.change);
+     if(av!==bv)return av?-1:1;
+     if(!av)return a.pair.localeCompare(b.pair);
+     const diff=Math.abs(b.change)-Math.abs(a.change);
+     return diff||a.pair.localeCompare(b.pair);
+   });
+}
 function relative(pair,rates,month){
  const a=CURRENCIES_TO_BANK[pair.slice(0,3)],b=CURRENCIES_TO_BANK[pair.slice(3)];
  const x=rates[a]?.changes[month],y=rates[b]?.changes[month];
  return numeric(x)&&numeric(y)?x-y:null;
 }
 const CURRENCIES_TO_BANK=Object.fromEntries(Object.entries(CURRENCIES).map(([k,v])=>[v,k]));
-return {BANKS,MONTHS,WEEKS,CURRENCIES,DAY,addMonths,snapshotRows,makeSourceHistory,weekPair,curveAt,repricing,meetingChange,build,relative,sourceType};
+return {BANKS,MONTHS,WEEKS,CURRENCIES,DAY,addMonths,snapshotRows,makeSourceHistory,weekPair,curveAt,repricing,meetingChange,build,relative,sortedFxChanges,sourceType};
 });
