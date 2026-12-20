@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de"><head><meta charset="UTF-8"><meta name="dashboard-release" content="2026-12-20-bank-tooltip-only-1"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="de"><head><meta charset="UTF-8"><meta name="dashboard-release" content="2026-12-20-fixed-horizon-repricing-1"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Central Bank Probability Monitor</title>
 <style>
 :root{color-scheme:dark;--bg:#080d15;--panel:#0e1622;--edge:#233248;--muted:#91a2b9;--txt:#e6eff9;--hike:#24b47e;--hold:#a0aec0;--cut:#f07172}
@@ -262,7 +262,7 @@ main{max-width:1600px}
 
 <section class="panel repricing-panel">
 <div class="repricing-controls"><h2>Central Bank Repricing · <span id="repricePeriodTitle">letzte 1 Woche</span></h2></div>
-<p class="repricing-caption">Veränderung des erwarteten Zinspfads in Basispunkten, jeweils zum identischen relativen Zukunftshorizont. Kein Vergleich unterschiedlicher Wahrscheinlichkeitsmodelle.</p>
+<p class="repricing-caption">Veränderung des erwarteten Zinspfads in Basispunkten am gleichen festen Kalenderdatum (3/6/9/12 Monate ab aktuellem Snapshot). Sitzungsbedingte Zinsschritte werden nur ab dem Meetingdatum berücksichtigt. Keine künstliche Interpolation, keine Extrapolation fehlender Laufzeiten.</p>
 <div id="repricingSummary" class="repricing-summary"></div><div id="repricingHeatmap"></div>
 <p id="repricingCoverage" class="repricing-caption"></p></section>
 <section class="panel path-panel"><div class="row"><h2>Implied Policy Rate Paths – relativ zur aktuellen Rate (bps)</h2>
@@ -279,7 +279,7 @@ main{max-width:1600px}
 <section class="panel"><h2>Transparenz der Datenquellen</h2><div id="sourceInfo" class="muted"></div></section>
 </div></div></div>
 </main>
-<script src="repricing.js?v=20261220-vertical-controls-fxsort-1"></script>
+<script src="repricing.js?v=20261220-fixed-horizon-repricing-1"></script>
 <script>
 const BANKS=['FED','ECB','BOE','BOC','RBA','RBNZ','BOJ','SNB'];
 const COLORS={FED:'#3B82D6',ECB:'#7030A0',BOE:'#FF0000',BOC:'#70AD47',RBA:'#ED7D31',RBNZ:'#9900CC',BOJ:'#FFFF00',SNB:'#00B0F0'};
@@ -462,7 +462,7 @@ Promise.all([fetch('../data/latest.json',{cache:'no-store'}).then(r=>{if(!r.ok)t
 .then(([l,h])=>{latest=l;history=h;$('#status').textContent=(l.records||[]).length?'Daten: '+(l.retrieved_at||'Zeit unbekannt'):'Noch keine Live-Daten. GitHub Actions → Test and collect → Run workflow.';render()})
 .catch(e=>{$('#status').textContent='Daten konnten nicht geladen werden: '+e.message;render()});
 </script>
-<script src="repricing-ui.js?v=20261220-vertical-controls-fxsort-1"></script>
+<script src="repricing-ui.js?v=20261220-fixed-horizon-repricing-1"></script>
 
 <script>
 /* Reload the currently open dashboard when a newer GitHub-synced UI is present.
