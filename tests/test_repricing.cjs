@@ -21,7 +21,7 @@ test("compute three and six month repricing in bp only for supported months",()=
  const a=[row("FED",t,"2027-01-27",4.25,25),row("FED",t,"2027-03-17",4.5,25),row("FED",t,"2027-06-09",4.75,25),row("FED",t,"2027-07-28",4.8,5)];
  const b=[row("FED",old,"2027-01-27",4.1,10),row("FED",old,"2027-03-17",4.2,10),row("FED",old,"2027-06-09",4.3,10),row("FED",old,"2027-07-28",4.4,10)];
  const results=R.build({mainLatest:{retrieved_at:new Date(t).toISOString(),records:a},mainHistory:[...a,...b]},t+DAY);
- assert.ok(Math.abs(results.rates.FED.changes[3]-40)<1e-7);
+ assert.ok(Math.abs(results.rates.FED.changes[3]-30)<1e-7);
  assert.ok(Math.abs(results.rates.FED.changes[6]-45)<1e-7);
  assert.equal(results.rates.FED.changes[12],null);
  assert.equal(results.meetings.FED.delta.hike,0);
@@ -92,4 +92,49 @@ test("FX relative changes sorted by magnitude, not by positive sign",()=>{
  const actual=R.sortedFxChanges(["EURUSD","GBPUSD","EURJPY","NZDUSD","AUDCAD"],rates,3);
  assert.deepEqual(actual.map(x=>x.pair),["GBPUSD","EURUSD","EURJPY","NZDUSD","AUDCAD"]);
  assert.deepEqual(actual.map(x=>x.change),[-30,12,7,2,null]);
+});
+
+test("SNB March 2027: same calendar meeting reprices dovishly, no artificial +11.8bp",()=>{
+ const now=Date.parse("2026-12-20T12:00:00Z");
+ const current=Date.parse("2026-12-18T12:37:18Z");
+ const previous=Date.parse("2026-12-11T23:21:49Z");
+ const old=row("SNB",previous,"2027-03-18",0.15,15.3,61.3);
+ const latest=row("SNB",current,"2027-03-18",0.12,11.8,47.2);
+ const result=R.build({
+  mainLatest:{retrieved_at:latest.retrieved_at,records:[latest]},
+  mainHistory:[old,latest]
+ },now,1);
+ assert.ok(Math.abs(result.rates.SNB.changes[3]-(-3.5))<1e-8);
+ assert.equal(result.rates.SNB.targetDates[3],"2027-03-18");
+ assert.ok(Math.abs(result.meetings.SNB.delta.hike+14.1)<1e-8);
+ assert.equal(R.curveAt({t:previous,rows:[old]},"SNB",3),0);
+ assert.equal(R.curveAtDate({t:previous,rows:[old]},"SNB",
+   R.addMonths(current,3)),15.3);
+});
+
+test("calendar-aligned step curves do not invent rates between meetings",()=>{
+ const old=Date.parse("2026-12-11T12:00:00Z");
+ const current=Date.parse("2026-12-18T12:00:00Z");
+ const next="2027-03-18";
+ const oldRow=row("SNB",old,next,0.15,15.3);
+ const newer=row("SNB",current,next,0.12,11.8);
+ const targetBefore=Date.parse("2027-03-17T00:00:00Z");
+ const targetAt=Date.parse("2027-03-18T00:00:00Z");
+ assert.equal(R.curveAtDate({t:old,rows:[oldRow]},"SNB",targetBefore),0);
+ assert.equal(R.curveAtDate({t:old,rows:[oldRow]},"SNB",targetAt),15.3);
+ assert.equal(R.curveAtDate({t:current,rows:[newer]},"SNB",targetAt),11.8);
+ assert.equal(R.curveAtDate({t:current,rows:[newer]},"SNB",
+   Date.parse("2027-06-18T00:00:00Z")),null);
+});
+
+test("shared calendar horizon avoids mismatched meeting sets",()=>{
+ const current=Date.parse("2026-12-18T12:00:00Z");
+ const old=current-7*DAY;
+ const a=[row("ECB",current,"2027-01-21",2.0,10),row("ECB",current,"2027-03-18",2.2,15)];
+ const b=[row("ECB",old,"2027-01-21",2.0,15),row("ECB",old,"2027-03-18",2.3,20)];
+ const result=R.build({mainLatest:{retrieved_at:new Date(current).toISOString(),records:a},
+   mainHistory:[...a,...b]},current+DAY);
+ assert.equal(result.rates.ECB.changes[3],-10);
+ assert.equal(result.rates.ECB.curves.current[3],25);
+ assert.equal(result.rates.ECB.curves.previous[3],35);
 });
