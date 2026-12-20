@@ -2,7 +2,7 @@
  * Source separation is enforced by dashboard/repricing.js. */
 (function(){
 "use strict";
-let report=null,rankMonths=6,fxMonths=6,noteText="";
+let report=null,rankMonths=6,fxMonths=6,periodWeeks=1,noteText="",loadedData=null;
 const val=x=>typeof x==="number"&&Number.isFinite(x);
 const signed=x=>val(x)?(x>=0?"+":"")+x.toFixed(1).replace(".",","):"–";
 const germanDate=t=>Number.isFinite(t)?new Date(t).toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit",year:"numeric"}):"–";
@@ -27,7 +27,7 @@ function renderSummary(){
  document.querySelector("#repricingHeatmap").innerHTML='<div style="overflow-x:auto"><table class="repricing-table"><thead><tr><th>Zentralbank</th>'+
  Repricing.MONTHS.map(m=>'<th>'+m+'M</th>').join("")+'</tr></thead><tbody>'+rows+'</tbody></table></div>';
  const snapshots=Repricing.BANKS.filter(b=>report.pairs[b]?.before).length;
- document.querySelector("#repricingCoverage").textContent='Vergleichsdaten bei '+snapshots+'/8 Banken. '+rank.coverage+
+ document.querySelector("#repricingCoverage").textContent='Rückblick: '+periodWeeks+' Woche(n) (ca. '+(7*periodWeeks)+' Tage). Vergleichsdaten bei '+snapshots+'/8 Banken. '+rank.coverage+
  '/8 mit gültigem '+rankMonths+'M-Vergleich. Grün = hawkisher, Rot = dovisher. BoC nur als pp-Veränderung. Keine Extrapolation fehlender Laufzeiten.';
 }
 function drawWeeklyCurve(){
@@ -37,7 +37,7 @@ function drawWeeklyCurve(){
  if(!r){
    plot(document.querySelector("#weeklyCurve"),[],{empty:"Kein vergleichbarer Zinspfad für diese Zentralbank"});
    document.querySelector("#weeklyCurveLegend").innerHTML="";
-   document.querySelector("#weeklyCurveNote").textContent=b==="BOC"?"BoC: Prognosemarkt, kein CORRA-Zinspfad. Prozentpunkt-Veränderung weiter unten.":"Vergleichssnapshot oder verlässliche Laufzeitpunkte fehlen.";
+   document.querySelector("#weeklyCurveNote").textContent=b==="BOC"?"BoC: Prognosemarkt, kein CORRA-Zinspfad. Prozentpunkt-Veränderung weiter unten.":"Für "+periodWeeks+" Woche(n) fehlen Vergleichssnapshot oder verlässliche Laufzeitpunkte.";
    return;
  }
  const ts=Date.now();
@@ -74,7 +74,7 @@ function renderMeetings(){
 }
 function renderNote(){
  const rank=report.rankings[rankMonths];
- const lines=["ZENTRALBANKEN – LETZTE 7 KALENDERTAGE","Vergleich der letzten verfügbaren Snapshots",
+ const lines=["ZENTRALBANKEN – LETZTE "+(7*periodWeeks)+" KALENDERTAGE","Rückblick: "+periodWeeks+" Woche(n); Vergleich der letzten verfügbaren Snapshots",
    "Veränderung der "+rankMonths+"M-Zinserwartung in Basispunkten:"];
  for(const b of Repricing.BANKS){
   const n=report.rates[b]?.changes[rankMonths];
@@ -106,9 +106,27 @@ async function load(){
     if(!response.ok)throw Error(path+": "+response.status);return response.json();
   })));
   const [mainLatest,mainHistory,bocLatest,bocHistory,rbaLatest,rbaHistory]=parts;
-  report=Repricing.build({mainLatest,mainHistory,bocLatest,bocHistory,rbaLatest,rbaHistory},Date.now());
+  loadedData={mainLatest,mainHistory,bocLatest,bocHistory,rbaLatest,rbaHistory};
+  report=Repricing.build(loadedData,Date.now(),periodWeeks);
   render();
  }catch(e){document.querySelector("#repricingCoverage").textContent="Wochenvergleich nicht verfügbar: "+e.message;}
+}
+for(const btn of document.querySelectorAll("[data-period-weeks]")){
+ btn.addEventListener("click",()=>{
+  const selected=Number(btn.dataset.periodWeeks);
+  if(!Repricing.WEEKS.includes(selected)||!loadedData)return;
+  periodWeeks=selected;
+  document.querySelectorAll("[data-period-weeks]").forEach(b=>{
+    const active=Number(b.dataset.periodWeeks)===selected;
+    b.classList.toggle("selected",active);
+    b.setAttribute("aria-pressed",String(active));
+  });
+  document.querySelector("#repricePeriodTitle").textContent="letzte "+periodWeeks+" Woche(n)";
+  document.querySelector("#weeklyCurvePeriod").textContent="vor "+periodWeeks+" Woche(n)";
+  document.querySelector("#meetingChangePeriod").textContent="Rückblick "+periodWeeks+" Woche(n)";
+  report=Repricing.build(loadedData,Date.now(),periodWeeks);
+  render();
+ });
 }
 for(const btn of document.querySelectorAll("[data-reprice-horizon]")){
  btn.addEventListener("click",()=>{
