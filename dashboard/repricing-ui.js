@@ -2,7 +2,7 @@
  * Source separation is enforced by dashboard/repricing.js. */
 (function(){
 "use strict";
-let report=null,rankMonths=6,fxMonths=6,periodWeeks=1,noteText="",loadedData=null;
+let report=null,rankMonths=6,fxMonths=6,periodWeeks=1,loadedData=null;
 const val=x=>typeof x==="number"&&Number.isFinite(x);
 const signed=x=>val(x)?(x>=0?"+":"")+x.toFixed(1).replace(".",","):"–";
 const germanDate=t=>Number.isFinite(t)?new Date(t).toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit",year:"numeric"}):"–";
@@ -72,30 +72,9 @@ function renderMeetings(){
  }).join("");
  document.querySelector("#repricingMeetings").innerHTML='<div style="overflow-x:auto"><table><tr><th>Bank / Messgröße</th><th>Meeting</th><th>Δ Hike</th><th>Δ Hold</th><th>Δ Cut</th></tr>'+rows+'</table></div>';
 }
-function renderNote(){
- const rank=report.rankings[rankMonths];
- const lines=["ZENTRALBANKEN – LETZTE "+(7*periodWeeks)+" KALENDERTAGE","Rückblick: "+periodWeeks+" Woche(n); Vergleich der letzten verfügbaren Snapshots",
-   "Veränderung der "+rankMonths+"M-Zinserwartung in Basispunkten:"];
- for(const b of Repricing.BANKS){
-  const n=report.rates[b]?.changes[rankMonths];
-  lines.push("• "+labels[b]+": "+(val(n)?signed(n)+" bp":"keine vergleichbaren bp-Daten"));
- }
- lines.push("","Stärkstes hawkishes Repricing: "+(rank.top?rank.top.currency+" ("+signed(rank.top.changes[rankMonths])+" bp)":"nicht bestimmbar"));
- lines.push("Stärkstes dovishes Repricing: "+(rank.bottom?rank.bottom.currency+" ("+signed(rank.bottom.changes[rankMonths])+" bp)":"nicht bestimmbar"));
- lines.push("","Meeting-Wahrscheinlichkeiten (pp; unterschiedliche Modelle nicht direkt vergleichbar):");
- for(const b of Repricing.BANKS){
-  const x=report.meetings[b];
-  if(x?.delta)lines.push("• "+b+" "+x.meetingDate+": Hike "+signed(x.delta.hike)+
-   " pp, Hold "+signed(x.delta.hold)+" pp, Cut "+signed(x.delta.cut)+" pp"+
-   (x.source==="cumulative_model"?" (kumuliert)":""));
- }
- lines.push("","Hinweis: Zinserwartungen sind keine FX-Kursprognose; keine Schätzung fehlender Laufzeiten.");
- noteText=lines.join("\n");
- document.querySelector("#weeklyNote").textContent=noteText;
-}
 function render(){
  if(!report)return;
- renderSummary();drawWeeklyCurve();renderMeetings();renderFx();renderNote();
+ renderSummary();drawWeeklyCurve();renderMeetings();renderFx();
 }
 async function load(){
  if(!window.Repricing){document.querySelector("#repricingCoverage").textContent="Repricing-Modul konnte nicht geladen werden.";return;}
@@ -142,11 +121,6 @@ for(const btn of document.querySelectorAll("[data-fx-horizon]")){
   renderFx();
  });
 }
-document.querySelector("#copyWeeklyNote").addEventListener("click",async()=>{
- if(!noteText)return;
- try{await navigator.clipboard.writeText(noteText);document.querySelector("#copyWeeklyNote").textContent="Kopiert";}
- catch(e){document.querySelector("#copyWeeklyNote").textContent="Kopieren nicht möglich";}
-});
 window.renderWeeklyRepricingCurve=drawWeeklyCurve;
 load();
 })();
