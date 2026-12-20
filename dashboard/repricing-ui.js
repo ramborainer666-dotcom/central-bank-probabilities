@@ -45,7 +45,7 @@ function drawWeeklyCurve(){
  plot(document.querySelector("#weeklyCurve"),[
    {color:COLORS[b],points:make("current")},
    {color:COLORS[b],points:make("previous"),alpha:.35,lineWidth:2}],{suffix:"bp"});
- document.querySelector("#weeklyCurveLegend").innerHTML='<span style="--legend-color:'+COLORS[b]+'">Letzter Snapshot</span> <span style="--legend-color:'+COLORS[b]+';--legend-opacity:.35">Vor etwa 7 Tagen</span>';
+ document.querySelector("#weeklyCurveLegend").innerHTML='<span style="--legend-color:'+COLORS[b]+'">Letzter Snapshot</span> <span style="--legend-color:'+COLORS[b]+';--legend-opacity:.35">Vor '+periodWeeks+' Woche(n)</span>';
  document.querySelector("#weeklyCurveNote").textContent='Aktueller Snapshot: '+germanDate(Date.parse(r.latestAt))+
  '; Vergleich: '+germanDate(Date.parse(r.previousAt))+' ('+r.elapsedDays.toFixed(1).replace(".",",")+
  ' Tage). Relativer Vorwärtshorizont ab dem jeweiligen Snapshot. Kurven außerhalb der Datenabdeckung nicht fortgesetzt.';
