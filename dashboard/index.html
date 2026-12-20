@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de"><head><meta charset="UTF-8"><meta name="dashboard-release" content="2026-12-20-vertical-controls-fxsort-1"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="de"><head><meta charset="UTF-8"><meta name="dashboard-release" content="2026-12-20-historical-probability-bars-1"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Central Bank Probability Monitor</title>
 <style>
 :root{color-scheme:dark;--bg:#080d15;--panel:#0e1622;--edge:#233248;--muted:#91a2b9;--txt:#e6eff9;--hike:#24b47e;--hold:#a0aec0;--cut:#f07172}
@@ -151,12 +151,11 @@ main{max-width:1600px}
 }
 
 
-.bank-delta-box{margin-top:8px;display:block}
-.bank-delta-head{font-size:10px;color:var(--muted);margin:0 0 4px;line-height:1.25}
-.bank-delta-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}
-.bank-delta-cell{display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid rgba(148,163,184,.12);border-radius:5px;padding:4px 1px;min-width:0}
-.bank-delta-cell small{font-size:9px;color:#d9e3f0;line-height:1.2}
-.bank-delta-cell strong{font-size:11px;line-height:1.4;font-variant-numeric:tabular-nums;white-space:nowrap;color:#fff}
+.bank-history-compare{margin-top:9px;padding-top:7px;border-top:1px solid var(--edge)}
+.bank-history-title{font-size:10px;color:var(--muted);line-height:1.35}
+.bank-history-compare .bank-history-bar{height:7px;margin-top:6px;opacity:.76}
+.bank-history-compare .bank-history-stats{margin-top:6px;font-size:10px;color:#c0cbda}
+.bank-history-unavailable{font-size:10px;color:var(--muted);padding:7px 0 2px}
 
 /* Vertical ranking/lookback controls anchored to the far left of the top analyses. */
 .top-analytics-grid{
@@ -286,24 +285,28 @@ const selected=()=>rowsFor(bank)[meeting];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const date=s=>s?new Date(s+'T12:00:00').toLocaleDateString('de-DE',{day:'2-digit',month:'short',year:'numeric'}):'–';
 function setActive(attr,value){document.querySelectorAll('[data-'+attr+']').forEach(b=>b.classList.toggle('selected',b.dataset[attr]===String(value)))}
-function bankDeltaHeatmap(b,meetingDate){
- const value=window.bankMeetingRepricing?.meetings?.[b];
- const available=!!(value?.delta&&value.meetingDate===meetingDate);
- const signed=x=>(x>=0?"+":"")+x.toFixed(1).replace(".",",");
- const cells=["hike","hold","cut"].map(k=>{
-   const n=available?value.delta[k]:null;
-   const valid=typeof n==="number"&&Number.isFinite(n);
-   const abs=valid?Math.abs(n):0;
-   const tone=!valid?"rgba(75,88,106,.28)":abs<0.05?"rgba(100,111,125,.35)":n>0
-     ?"rgba(29,150,108,"+Math.min(.78,.20+abs/60)+")"
-     :"rgba(204,73,87,"+Math.min(.78,.20+abs/60)+")";
-   const valueText=valid?signed(n):"–";
-   const label=k==="hike"?"Hike":k==="hold"?"Hold":"Cut";
-   return '<span class="bank-delta-cell" style="background:'+tone+'" title="Änderung '+label+' in Prozentpunkten"><small>'+label+'</small><strong>'+valueText+'</strong></span>';
- }).join("");
- const n=window.bankMeetingRepricing?.weeks||1;
- const note=available?('Δ '+n+'W · pp'):'Δ '+n+'W · keine vergleichbaren Daten';
- return '<div class="bank-delta-box" aria-label="Veränderung Hike Hold Cut in Prozentpunkten"><div class="bank-delta-head">'+note+'</div><div class="bank-delta-grid">'+cells+'</div></div>';
+function historicalProbabilityBar(b,meetingDate){
+ const comparison=window.bankMeetingRepricing?.meetings?.[b];
+ const weeks=window.bankMeetingRepricing?.weeks||1;
+ const valid=comparison?.meetingDate===meetingDate&&comparison?.previous&&
+   ["hike","hold","cut"].every(key=>Number.isFinite(comparison.previous[key])&&comparison.previous[key]>=0);
+ if(!valid){
+   return '<div class="bank-history-compare"><div class="bank-history-title">Vor '+weeks+
+     ' Woche(n) · gleicher Sitzungstermin</div><div class="bank-history-unavailable">Kein vergleichbarer historischer Snapshot</div></div>';
+ }
+ const p=comparison.previous,values=[p.hike,p.hold,p.cut];
+ const sum=values.reduce((a,b)=>a+b,0);
+ if(!Number.isFinite(sum)||sum<=0)return '<div class="bank-history-unavailable">Historische Verteilung nicht verfügbar</div>';
+ const segments=values.map((v,i)=>'<i style="width:'+(100*v/sum)+'%;background:'+
+   ['var(--hike)','var(--hold)','var(--cut)'][i]+'"></i>').join('');
+ const observed=new Date(comparison.previousAt);
+ const observedDate=Number.isFinite(observed.getTime())?
+   observed.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'}):'Datum unbekannt';
+ return '<div class="bank-history-compare"><div class="bank-history-title">Vor '+weeks+
+   ' Woche(n) · Snapshot '+observedDate+'</div>'+
+   '<div class="bar bank-history-bar" aria-label="Historische Hike Hold Cut Verteilung">'+segments+'</div>'+
+   '<div class="stats bank-history-stats"><span>Hike '+pct(p.hike)+'</span><span>Hold '+pct(p.hold)+
+   '</span><span>Cut '+pct(p.cut)+'</span></div></div>';
 }
 function renderCards(){
  const box=$('#banks');
@@ -320,7 +323,7 @@ function renderCards(){
    :b==='RBA'?'Erwartung: '+bp(r?.expected_move_bps)+' · futuresbasiertes Modell'+(rbaStale?' · ⚠ VERALTET (Stand '+rbaAsOf.slice(0,10)+')':'')
    :'Δ Zinspfad: '+bp(r?.incremental_expected_bps)+(stale?' · ⚠ VERALTETER STAND':'');
   return '<button class="bank '+(bank===b?'active':'')+'" style="--bank:'+COLORS[b]+'" data-bank="'+b+'"><header><span class="dot"></span><strong>'+b+'</strong><small>'+date(r?.meeting_date)+'</small></header>'+
-   (r&&p?'<div class="bar">'+values.map((v,i)=>'<i style="width:'+(rawTotal?100*v/rawTotal:0)+'%;background:'+['var(--hike)','var(--hold)','var(--cut)'][i]+'"></i>').join('')+'</div><div class="stats"><span>Hike '+pct(p.hike)+'</span><span>Hold '+pct(p.hold)+'</span><span>Cut '+pct(p.cut)+'</span></div>'+bankDeltaHeatmap(b,r.meeting_date)+'<div class="small">'+esc(source)+' · '+detail+'</div>':
+   (r&&p?'<div class="bar">'+values.map((v,i)=>'<i style="width:'+(rawTotal?100*v/rawTotal:0)+'%;background:'+['var(--hike)','var(--hold)','var(--cut)'][i]+'"></i>').join('')+'</div><div class="stats"><span>Hike '+pct(p.hike)+'</span><span>Hold '+pct(p.hold)+'</span><span>Cut '+pct(p.cut)+'</span></div>'+historicalProbabilityBar(b,r.meeting_date)+'<div class="small">'+esc(source)+' · '+detail+'</div>':
     '<div class="empty">'+(b==='BOC'||b==='RBA'?'Keine aktuellen validierten Daten':'Keine validierten Daten')+'</div>')+'</button>';
  }).join('');
  box.querySelectorAll('[data-bank]').forEach(b=>b.onclick=()=>{bank=b.dataset.bank;render()});
