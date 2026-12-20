@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de"><head><meta charset="UTF-8"><meta name="dashboard-release" content="2026-12-20-side-by-side-1"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="de"><head><meta charset="UTF-8"><meta name="dashboard-release" content="2026-12-20-bank-deltas-1"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Central Bank Probability Monitor</title>
 <style>
 :root{color-scheme:dark;--bg:#080d15;--panel:#0e1622;--edge:#233248;--muted:#91a2b9;--txt:#e6eff9;--hike:#24b47e;--hold:#a0aec0;--cut:#f07172}
@@ -150,6 +150,13 @@ main{max-width:1600px}
  .top-analytics-grid>.panel{width:100%;max-width:none}
 }
 
+
+.bank-delta-box{margin-top:8px;display:block}
+.bank-delta-head{font-size:10px;color:var(--muted);margin:0 0 4px;line-height:1.25}
+.bank-delta-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}
+.bank-delta-cell{display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid rgba(148,163,184,.12);border-radius:5px;padding:4px 1px;min-width:0}
+.bank-delta-cell small{font-size:9px;color:#d9e3f0;line-height:1.2}
+.bank-delta-cell strong{font-size:11px;line-height:1.4;font-variant-numeric:tabular-nums;white-space:nowrap;color:#fff}
 </style></head>
 <body>
 <header><h1>Central Bank Probability Monitor</h1><div id="status" class="muted">Lade Daten…</div></header>
@@ -181,18 +188,11 @@ main{max-width:1600px}
 <div id="leader" class="muted"></div><canvas id="path" role="img" aria-label="Vergleich erwarteter Zinsänderungen der Zentralbanken"></canvas>
 <div class="legend" id="legend"></div><p><small>Linien zeigen implizite Zinspfade. BoC-Prognosemarktpreise liefern keinen Zinspfad. Ein gemeinsamer Datenhorizont ist nur näherungsweise vergleichbar.</small></p></section>
 </div>
-<section class="panel"><div class="row"><h2>Policy-Rate-Kurve · aktuell gegen <span id="weeklyCurvePeriod">vor 1 Woche</span></h2><span id="repricingCurveBank" class="muted"></span></div>
-<canvas id="weeklyCurve" role="img" aria-label="Zinspfad aktuell und vor sieben Tagen"></canvas>
-<div id="weeklyCurveLegend" class="repricing-legend"></div>
-<p id="weeklyCurveNote" class="repricing-caption"></p></section>
 <section class="panel">
 <h2>Relative Veränderung der Zinserwartungen</h2>
 <div class="row"><p class="repricing-caption">Δ Erwartung Basiswährung minus Δ Erwartung Kurswährung (bp).</p>
 <div class="buttons"><button class="choice" data-fx-horizon="3">3M</button><button class="choice selected" data-fx-horizon="6">6M</button><button class="choice" data-fx-horizon="12">12M</button></div></div>
 <div id="repricingFX"></div></section>
-<section class="panel"><h2>Hike / Hold / Cut · Veränderung beim nächsten Meeting · <span id="meetingChangePeriod">Rückblick 1 Woche</span></h2>
-<p class="repricing-caption">Veränderungen in Prozentpunkten (pp), nur für dasselbe Meeting derselben Quelle. Central Bank Watch = kumuliert, RBA = isoliertes Modell, BoC = Prognosemarkt.</p>
-<div id="repricingMeetings"></div></section>
 <section class="panel"><h2>Eigene Futures-Berechnung · getrennte Modellwerte</h2><div id="modeldata" class="muted"><p>Noch keine autorisierten Futureskurse eingespeist.</p></div><p><small>Diese Werte sind modellierte Wahrscheinlichkeiten (Hold vs. genau ein 25-bp-Hike/Cut). Sie werden nicht mit den Wahrscheinlichkeiten von centralbank.watch vermischt.</small></p></section>
 <section class="panel"><h2>Transparenz der Datenquellen</h2><div id="sourceInfo" class="muted"></div></section>
 </div></div>
@@ -241,6 +241,25 @@ const selected=()=>rowsFor(bank)[meeting];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const date=s=>s?new Date(s+'T12:00:00').toLocaleDateString('de-DE',{day:'2-digit',month:'short',year:'numeric'}):'–';
 function setActive(attr,value){document.querySelectorAll('[data-'+attr+']').forEach(b=>b.classList.toggle('selected',b.dataset[attr]===String(value)))}
+function bankDeltaHeatmap(b,meetingDate){
+ const value=window.bankMeetingRepricing?.meetings?.[b];
+ const available=!!(value?.delta&&value.meetingDate===meetingDate);
+ const signed=x=>(x>=0?"+":"")+x.toFixed(1).replace(".",",");
+ const cells=["hike","hold","cut"].map(k=>{
+   const n=available?value.delta[k]:null;
+   const valid=typeof n==="number"&&Number.isFinite(n);
+   const abs=valid?Math.abs(n):0;
+   const tone=!valid?"rgba(75,88,106,.28)":abs<0.05?"rgba(100,111,125,.35)":n>0
+     ?"rgba(29,150,108,"+Math.min(.78,.20+abs/60)+")"
+     :"rgba(204,73,87,"+Math.min(.78,.20+abs/60)+")";
+   const valueText=valid?signed(n):"–";
+   const label=k==="hike"?"Hike":k==="hold"?"Hold":"Cut";
+   return '<span class="bank-delta-cell" style="background:'+tone+'" title="Änderung '+label+' in Prozentpunkten"><small>'+label+'</small><strong>'+valueText+'</strong></span>';
+ }).join("");
+ const n=window.bankMeetingRepricing?.weeks||1;
+ const note=available?('Δ '+n+'W · pp'):'Δ '+n+'W · keine vergleichbaren Daten';
+ return '<div class="bank-delta-box" aria-label="Veränderung Hike Hold Cut in Prozentpunkten"><div class="bank-delta-head">'+note+'</div><div class="bank-delta-grid">'+cells+'</div></div>';
+}
 function renderCards(){
  const box=$('#banks');
  box.innerHTML=BANKS.map(b=>{
@@ -256,7 +275,7 @@ function renderCards(){
    :b==='RBA'?'Erwartung: '+bp(r?.expected_move_bps)+' · futuresbasiertes Modell'+(rbaStale?' · ⚠ VERALTET (Stand '+rbaAsOf.slice(0,10)+')':'')
    :'Δ Zinspfad: '+bp(r?.incremental_expected_bps)+(stale?' · ⚠ VERALTETER STAND':'');
   return '<button class="bank '+(bank===b?'active':'')+'" style="--bank:'+COLORS[b]+'" data-bank="'+b+'"><header><span class="dot"></span><strong>'+b+'</strong><small>'+date(r?.meeting_date)+'</small></header>'+
-   (r&&p?'<div class="bar">'+values.map((v,i)=>'<i style="width:'+(rawTotal?100*v/rawTotal:0)+'%;background:'+['var(--hike)','var(--hold)','var(--cut)'][i]+'"></i>').join('')+'</div><div class="stats"><span>Hike '+pct(p.hike)+'</span><span>Hold '+pct(p.hold)+'</span><span>Cut '+pct(p.cut)+'</span></div><div class="small">'+esc(source)+' · '+detail+'</div>':
+   (r&&p?'<div class="bar">'+values.map((v,i)=>'<i style="width:'+(rawTotal?100*v/rawTotal:0)+'%;background:'+['var(--hike)','var(--hold)','var(--cut)'][i]+'"></i>').join('')+'</div><div class="stats"><span>Hike '+pct(p.hike)+'</span><span>Hold '+pct(p.hold)+'</span><span>Cut '+pct(p.cut)+'</span></div>'+bankDeltaHeatmap(b,r.meeting_date)+'<div class="small">'+esc(source)+' · '+detail+'</div>':
     '<div class="empty">'+(b==='BOC'||b==='RBA'?'Keine aktuellen validierten Daten':'Keine validierten Daten')+'</div>')+'</button>';
  }).join('');
  box.querySelectorAll('[data-bank]').forEach(b=>b.onclick=()=>{bank=b.dataset.bank;render()});
