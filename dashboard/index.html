@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="de"><head><meta charset="UTF-8"><meta name="dashboard-release" content="2026-12-20-layout-202"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Central Bank Probability Monitor</title>
 <style>
 :root{color-scheme:dark;--bg:#080d15;--panel:#0e1622;--edge:#233248;--muted:#91a2b9;--txt:#e6eff9;--hike:#24b47e;--hold:#a0aec0;--cut:#f07172}
@@ -321,4 +321,36 @@ Promise.all([fetch('../data/latest.json',{cache:'no-store'}).then(r=>{if(!r.ok)t
 .catch(e=>{$('#status').textContent='Daten konnten nicht geladen werden: '+e.message;render()});
 </script>
 <script src="repricing-ui.js"></script>
+
+<script>
+/* Reload the currently open dashboard when a newer GitHub-synced UI is present.
+   A running page from before this feature cannot update itself; once loaded,
+   future changes are automatic and browser caching is bypassed. */
+(function(){
+  "use strict";
+  const tag=document.querySelector('meta[name="dashboard-release"]');
+  const current=tag&&tag.getAttribute("content");
+  if(!current)return;
+  let busy=false;
+  async function check(){
+    if(busy||document.visibilityState==="hidden")return;
+    busy=true;
+    try{
+      const path=window.location.pathname;
+      const response=await fetch(path+"?_check="+Date.now(),{cache:"no-store"});
+      if(!response.ok)return;
+      const body=await response.text();
+      const found=body.match(/<meta\s+name=["']dashboard-release["']\s+content=["']([^"']+)["']/i);
+      if(found&&found[1]!==current){
+        window.location.replace(path+"?version="+encodeURIComponent(found[1]));
+      }
+    }catch(error){ /* Stay usable during local network/server interruption. */ }
+    finally{busy=false}
+  }
+  window.setInterval(check,30000);
+  document.addEventListener("visibilitychange",()=>{
+    if(document.visibilityState==="visible")check();
+  });
+})();
+</script>
 </body></html>
