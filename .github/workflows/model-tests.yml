@@ -33,6 +33,11 @@ jobs:
           Path("/tmp/dashboard-syntax.js").write_text(html[start:end],encoding="utf-8")
           PY
           node --check /tmp/dashboard-syntax.js
+      - name: Validate repricing scripts and rolling-week calculations
+        run: |
+          node --check dashboard/repricing.js
+          node --check dashboard/repricing-ui.js
+          node --test tests/test_repricing.cjs
       - name: Validate no placeholder futures quote becomes a probability
         run: |
           python -m models.calculate --input data/futures_quotes.template.json --output /tmp/model_template_check.json
