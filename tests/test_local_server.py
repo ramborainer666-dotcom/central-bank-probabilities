@@ -9,6 +9,17 @@ import local_server
 
 
 class LocalServerTests(unittest.TestCase):
+    def test_server_cache_policy_and_refresh_interval(self):
+        self.assertLessEqual(local_server.SYNC_SECONDS, 120)
+        from unittest.mock import MagicMock
+        handler = object.__new__(local_server.Handler)
+        handler.send_header = MagicMock()
+        handler.flush_headers = MagicMock()
+        # Test via parent end_headers to avoid an open HTTP connection.
+        with patch("http.server.SimpleHTTPRequestHandler.end_headers"):
+            handler.end_headers()
+        handler.send_header.assert_any_call("Cache-Control", "no-store, max-age=0")
+
     def test_successful_git_sync(self):
         with patch.object(local_server.subprocess, "run", return_value=SimpleNamespace(returncode=0,stdout="Already up to date.",stderr="")) as run:
             local_server.sync_once()
