@@ -39,18 +39,25 @@ class DashboardLayoutTests(unittest.TestCase):
         start = main.index('class="top-analytics-grid"')
         repricing = main.index('class="panel repricing-panel"', start)
         paths = main.index('class="panel path-panel"', repricing)
-        weekly = main.index('id="weeklyCurve"', paths)
+        fx = main.index('id="repricingFX"', paths)
         self.assertLess(repricing, paths)
-        self.assertLess(paths, weekly)
+        self.assertLess(paths, fx)
         self.assertEqual(main.count('class="panel path-panel"'), 1)
         self.assertIn('grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)', self.page)
         self.assertIn('@media(max-width:1000px)', self.page)
 
     def test_repricing_and_comparison_controls_remain(self):
         for needle in ('id="repricingHeatmap"', 'id="repricingSummary"',
-                       'id="weeklyCurve"', 'data-period-weeks="3"',
-                       'data-reprice-horizon="3"'):
+                       'data-period-weeks="3"', 'data-reprice-horizon="3"'):
             self.assertIn(needle, self.body)
+
+    def test_meeting_delta_heatmap_inside_top_bank_cards(self):
+        self.assertIn('function bankDeltaHeatmap(b,meetingDate)', self.page)
+        self.assertIn("bankDeltaHeatmap(b,r.meeting_date)", self.page)
+        self.assertIn('class="bank-delta-grid"', self.page)
+        self.assertIn('window.bankMeetingRepricing?.meetings?.[b]', self.page)
+        self.assertNotIn('id="repricingMeetings"', self.body)
+        self.assertNotIn('id="weeklyCurve"', self.body)
 
 if __name__ == "__main__":
     unittest.main()
