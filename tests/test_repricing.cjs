@@ -82,3 +82,14 @@ test("longer lookback never fabricates missing historical observations",()=>{
  assert.equal(R.weekPair(a,now,1).elapsedDays,7);
  assert.match(R.weekPair(a,now,8).reason,/56 Tage/);
 });
+
+test("FX relative changes sorted by magnitude, not by positive sign",()=>{
+ const rates={
+  ECB:{changes:{3:12}},FED:{changes:{3:0}},
+  BOE:{changes:{3:-30}},BOJ:{changes:{3:5}},
+  RBNZ:{changes:{3:2}}
+ };
+ const actual=R.sortedFxChanges(["EURUSD","GBPUSD","EURJPY","NZDUSD","AUDCAD"],rates,3);
+ assert.deepEqual(actual.map(x=>x.pair),["GBPUSD","EURUSD","EURJPY","NZDUSD","AUDCAD"]);
+ assert.deepEqual(actual.map(x=>x.change),[-30,12,7,2,null]);
+});
