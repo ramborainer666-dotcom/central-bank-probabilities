@@ -1,0 +1,53 @@
+const test=require("node:test");
+const assert=require("node:assert/strict");
+const R=require("../dashboard/repricing.js");
+const DAY=86400000;
+function row(bank,t,meeting,rate,move,hike=50){
+ return {bank,retrieved_at:new Date(t).toISOString(),meeting_date:meeting,
+  implied_rate_pct:rate,incremental_expected_bps:move,
+  cumulative:{higher:hike,same:100-hike,lower:0}};
+}
+test("seven-day baseline tolerates holidays, but not missing history",()=>{
+ const now=Date.parse("2026-12-20T12:00:00Z");
+ const latest=Date.parse("2026-12-18T12:00:00Z");
+ const old=Date.parse("2026-12-11T12:00:00Z");
+ const samples=[{t:old,rows:[]},{t:latest,rows:[]}];
+ assert.equal(R.weekPair(samples,now).elapsedDays,7);
+ assert.match(R.weekPair([{t:latest,rows:[]}],now).reason,/Kein Vergleichssnapshot/);
+ assert.match(R.weekPair([{t:old,rows:[]}],now).reason,/Kein aktueller Snapshot/);
+});
+test("compute three and six month repricing in bp only for supported months",()=>{
+ const t=Date.parse("2026-12-18T12:00:00Z"),old=t-7*DAY;
+ const a=[row("FED",t,"2027-01-27",4.25,25),row("FED",t,"2027-03-17",4.5,25),row("FED",t,"2027-06-09",4.75,25)];
+ const b=[row("FED",old,"2027-01-27",4.1,10),row("FED",old,"2027-03-17",4.2,10),row("FED",old,"2027-06-09",4.3,10)];
+ const results=R.build({mainLatest:{retrieved_at:new Date(t).toISOString(),records:a},mainHistory:[...a,...b]},t+DAY);
+ assert.equal(results.rates.FED.changes[3],15);
+ assert.equal(results.rates.FED.changes[6],30);
+ assert.equal(results.rates.FED.changes[12],null);
+ assert.equal(results.meetings.FED.delta.hike,0);
+});
+test("match exactly same future meeting to compare probability, never meeting slot",()=>{
+ const t=Date.parse("2026-12-18T12:00:00Z");
+ const a=row("BOE",t,"2027-02-04",4.1,10,75);
+ const b=row("BOE",t-7*DAY,"2027-01-20",4.1,10,20);
+ const x=R.build({mainHistory:[a,b],mainLatest:{retrieved_at:a.retrieved_at,records:[a]}},t+DAY);
+ assert.match(x.meetings.BOE.reason,/Dasselbe Meeting/);
+});
+test("prediction-market probabilities are separated from futures bp",()=>{
+ const t=Date.parse("2026-12-18T12:00:00Z");
+ const events=[{bank:"BOC",meeting_date:"2027-01-27",retrieved_at:new Date(t).toISOString(),
+  probabilities_pct:{hike:30,hold:68,cut:2}},
+  {bank:"BOC",meeting_date:"2027-01-27",retrieved_at:new Date(t-7*DAY).toISOString(),
+  probabilities_pct:{hike:20,hold:79,cut:1}}];
+ const x=R.build({bocHistory:events,bocLatest:{retrieved_at:events[0].retrieved_at,records:[events[0]]}},t+DAY);
+ assert.equal(x.rates.BOC,null);
+ assert.equal(x.meetings.BOC.delta.hike,10);
+ assert.equal(x.meetings.BOC.source,"prediction_market");
+});
+test("no extrapolation after last priced meeting; FX null on missing leg",()=>{
+ const t=Date.parse("2026-12-18T00:00:00Z");
+ const rows=[row("FED",t,"2027-03-17",4,10)];
+ assert.equal(R.curveAt({t,rows},"FED",6),null);
+ assert.equal(R.relative("EURUSD",{ECB:{changes:{6:12}},FED:{changes:{6:4}}},6),8);
+ assert.equal(R.relative("EURJPY",{ECB:{changes:{6:12}}},6),null);
+});
