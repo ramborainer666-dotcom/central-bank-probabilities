@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de"><head><meta charset="UTF-8"><meta name="dashboard-release" content="2026-12-20-sticky-filter-rail-1"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="de"><head><meta charset="UTF-8"><meta name="dashboard-release" content="2026-12-20-bank-tooltip-only-1"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Central Bank Probability Monitor</title>
 <style>
 :root{color-scheme:dark;--bg:#080d15;--panel:#0e1622;--edge:#233248;--muted:#91a2b9;--txt:#e6eff9;--hike:#24b47e;--hold:#a0aec0;--cut:#f07172}
@@ -152,8 +152,7 @@ main{max-width:1600px}
 
 
 .bank-history-compare{margin-top:9px;padding-top:7px;border-top:1px solid var(--edge)}
-.bank-history-title{font-size:10px;color:var(--muted);line-height:1.35}
-.bank-history-compare .bank-history-bar{height:7px;margin-top:6px;opacity:.76}
+.bank-history-compare .bank-history-bar{height:7px;margin-top:0;opacity:.76;cursor:help}
 .bank-history-compare .bank-history-stats{margin-top:6px;font-size:10px;color:#c0cbda}
 .bank-history-unavailable{font-size:10px;color:var(--muted);padding:7px 0 2px}
 
@@ -330,8 +329,9 @@ function historicalProbabilityBar(b,meetingDate){
  const valid=comparison?.meetingDate===meetingDate&&comparison?.previous&&
    ["hike","hold","cut"].every(key=>Number.isFinite(comparison.previous[key])&&comparison.previous[key]>=0);
  if(!valid){
-   return '<div class="bank-history-compare"><div class="bank-history-title">Vor '+weeks+
-     ' Woche(n) · gleicher Sitzungstermin</div><div class="bank-history-unavailable">Kein vergleichbarer historischer Snapshot</div></div>';
+   return '<div class="bank-history-compare" title="Vor '+weeks+
+     ' Woche(n) · gleicher Sitzungstermin · Kein vergleichbarer historischer Snapshot">'+
+     '<div class="bank-history-unavailable">Historische Daten fehlen</div></div>';
  }
  const p=comparison.previous,values=[p.hike,p.hold,p.cut];
  const sum=values.reduce((a,b)=>a+b,0);
@@ -341,9 +341,9 @@ function historicalProbabilityBar(b,meetingDate){
  const observed=new Date(comparison.previousAt);
  const observedDate=Number.isFinite(observed.getTime())?
    observed.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'}):'Datum unbekannt';
- return '<div class="bank-history-compare"><div class="bank-history-title">Vor '+weeks+
-   ' Woche(n) · Snapshot '+observedDate+'</div>'+
-   '<div class="bar bank-history-bar" aria-label="Historische Hike Hold Cut Verteilung">'+segments+'</div>'+
+ const hover='Vor '+weeks+' Woche(n) · Snapshot '+observedDate+' · gleiches Meeting '+meetingDate;
+ return '<div class="bank-history-compare">'+
+   '<div class="bar bank-history-bar" title="'+esc(hover)+'" aria-label="Historische Hike Hold Cut Verteilung: '+esc(hover)+'">'+segments+'</div>'+
    '<div class="stats bank-history-stats"><span>Hike '+pct(p.hike)+'</span><span>Hold '+pct(p.hold)+
    '</span><span>Cut '+pct(p.cut)+'</span></div></div>';
 }
@@ -361,8 +361,8 @@ function renderCards(){
    ?'Prognosemarkt · kein CORRA-Zinspfad'
    :b==='RBA'?'Erwartung: '+bp(r?.expected_move_bps)+' · futuresbasiertes Modell'+(rbaStale?' · ⚠ VERALTET (Stand '+rbaAsOf.slice(0,10)+')':'')
    :'Δ Zinspfad: '+bp(r?.incremental_expected_bps)+(stale?' · ⚠ VERALTETER STAND':'');
-  return '<button class="bank '+(bank===b?'active':'')+'" style="--bank:'+COLORS[b]+'" data-bank="'+b+'"><header><span class="dot"></span><strong>'+b+'</strong><small>'+date(r?.meeting_date)+'</small></header>'+
-   (r&&p?'<div class="bar">'+values.map((v,i)=>'<i style="width:'+(rawTotal?100*v/rawTotal:0)+'%;background:'+['var(--hike)','var(--hold)','var(--cut)'][i]+'"></i>').join('')+'</div><div class="stats"><span>Hike '+pct(p.hike)+'</span><span>Hold '+pct(p.hold)+'</span><span>Cut '+pct(p.cut)+'</span></div>'+historicalProbabilityBar(b,r.meeting_date)+'<div class="small">'+esc(source)+' · '+detail+'</div>':
+  return '<button class="bank '+(bank===b?'active':'')+'" style="--bank:'+COLORS[b]+'" data-bank="'+b+'" title="'+esc(source+' · '+detail)+'"><header><span class="dot"></span><strong>'+b+'</strong><small>'+date(r?.meeting_date)+'</small></header>'+
+   (r&&p?'<div class="bar">'+values.map((v,i)=>'<i style="width:'+(rawTotal?100*v/rawTotal:0)+'%;background:'+['var(--hike)','var(--hold)','var(--cut)'][i]+'"></i>').join('')+'</div><div class="stats"><span>Hike '+pct(p.hike)+'</span><span>Hold '+pct(p.hold)+'</span><span>Cut '+pct(p.cut)+'</span></div>'+historicalProbabilityBar(b,r.meeting_date):
     '<div class="empty">'+(b==='BOC'||b==='RBA'?'Keine aktuellen validierten Daten':'Keine validierten Daten')+'</div>')+'</button>';
  }).join('');
  box.querySelectorAll('[data-bank]').forEach(b=>b.onclick=()=>{bank=b.dataset.bank;render()});
