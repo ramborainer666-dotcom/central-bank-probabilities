@@ -6,9 +6,7 @@ local files if the network is unavailable or Git reports a conflict.
 """
 from __future__ import annotations
 
-import functools
 import json
-import os
 import subprocess
 import sys
 import threading
@@ -23,45 +21,52 @@ PORT = 8766
 SYNC_SECONDS = 15 * 60
 LOG = ROOT / "dashboard-sync.log"
 STATUS_LOCK = threading.Lock()
-STATUS = {"last_check_utc": None, "last_success_utc": None, "last_error": None}
+STATUS = {"last_check_utc": None, "last_success_utc": None, "last_error": None, "server_started_utc": None, "sync_interval_seconds": SYNC_SECONDS}
 
 
 def utc_now() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
-def sync_once() -> None:
-    # Do not assume that the GitHub repository is public. The local Git
-    # credential helper installed during clone handles private authentication.
-    kwargs = {"cwd": str(ROOT), "capture_output": True, "text": True, "timeout": 55}
-    if sys.platform == "win32":
-        kwargs["creationflags"] = subprocess.CREATE_NO_WINDOW
-    error = None
-    try:
-        result = subprocess.run(["git", "pull", "--ff-only", "--no-rebase"], **kwargs)
-        if result.returncode:
-            error = (result.stderr or result.stdout or "Git returned a nonzero exit code").strip()[-500:]
-    except (OSError, subprocess.TimeoutExpired) as exc:
-        error = str(exc)[-500:]
-
+def _record_result(error: str | None) -> None:
     with STATUS_LOCK:
         STATUS["last_check_utc"] = utc_now()
         if error is None:
             STATUS["last_success_utc"] = STATUS["last_check_utc"]
             STATUS["last_error"] = None
         else:
-            STATUS["last_error"] = error
+            STATUS["last_error"] = error[-500:]
     if error:
-        # Only write a log on failure, so normal syncing remains quiet.
-        with LOG.open("a", encoding="utf-8") as handle:
-            handle.write(f"{utc_now()} | {error}\n")
+        # Logging failure must not stop scheduled future checks.
+        try:
+            with LOG.open("a", encoding="utf-8") as handle:
+                handle.write(f"{utc_now()} | {error[-500:]}\n")
+        except Exception:
+            pass
+
+
+def sync_once() -> None:
+    """Update quietly and report every failure, including encoding problems."""
+    kwargs = {"cwd": str(ROOT), "capture_output": True, "text": True,
+              "encoding": "utf-8", "errors": "replace", "timeout": 55}
+    if sys.platform == "win32":
+        kwargs["creationflags"] = subprocess.CREATE_NO_WINDOW
+    try:
+        result = subprocess.run(["git", "pull", "--ff-only", "--no-rebase"], **kwargs)
+        error = None if result.returncode == 0 else (
+            result.stderr or result.stdout or "Git returned a nonzero exit code").strip()
+    except Exception as exc:
+        error = f"{type(exc).__name__}: {exc}"
+    _record_result(error)
 
 
 def updater() -> None:
     while True:
-        sync_once()
+        try:
+            sync_once()
+        except BaseException as exc:
+            _record_result(f"Unexpected sync worker error: {type(exc).__name__}: {exc}")
         time.sleep(SYNC_SECONDS)
-
 
 class Handler(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
@@ -86,10 +91,10 @@ class Handler(SimpleHTTPRequestHandler):
 
 
 if __name__ == "__main__":
+    STATUS["server_started_utc"] = utc_now()
     threading.Thread(target=updater, daemon=True, name="github-sync").start()
     try:
         ThreadingHTTPServer((HOST, PORT), Handler).serve_forever(poll_interval=0.5)
     except OSError as exc:
-        with LOG.open("a", encoding="utf-8") as handle:
-            handle.write(f"{utc_now()} | Cannot bind {HOST}:{PORT}: {exc}\n")
+        _record_result(f"Cannot bind {HOST}:{PORT}: {exc}")
         raise
