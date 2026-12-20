@@ -32,14 +32,14 @@ function renderSummary(){
 }
 function renderFx(){
  const pairs=["EURUSD","GBPUSD","USDJPY","EURJPY","AUDNZD","AUDJPY","GBPCHF","EURCHF","NZDUSD","AUDUSD","CADJPY","AUDCAD"];
- const rows=pairs.map(pair=>{
-  const n=Repricing.relative(pair,report.rates,fxMonths);
+ const sorted=Repricing.sortedFxChanges(pairs,report.rates,fxMonths);
+ const rows=sorted.map(({pair,change:n})=>{
   return '<tr><td>'+pair+'</td><td class="num">'+
    (val(n)?'<strong style="color:'+(n>=0?"#62d4a0":"#ee8e91")+'">'+signed(n)+' bp</strong>':'<span class="muted">–</span>')+
    '</td></tr>';
  }).join("");
  document.querySelector("#repricingFX").innerHTML='<table><tr><th>FX-Paar</th><th style="text-align:right">Δ relativer '+fxMonths+'M-Zinspfad</th></tr>'+
- rows+'</table><p class="repricing-caption">Unterschiedliche Quellenmethoden (besonders RBA) begrenzen die Vergleichbarkeit. Keine FX-Kursprognose.</p>';
+ rows+'</table><p class="repricing-caption">Sortiert nach größter absoluter Veränderung (|bp|) absteigend. Fehlende Werte unten. Unterschiedliche Quellenmethoden (besonders RBA) begrenzen die Vergleichbarkeit. Keine FX-Kursprognose.</p>';
 }
 function render(){
  if(!report)return;
