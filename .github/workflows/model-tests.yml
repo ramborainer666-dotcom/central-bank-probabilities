@@ -6,6 +6,7 @@ on:
       - 'models/**'
       - 'tests/**'
       - 'dashboard/**'
+      - 'local_server.py'
       - '.github/workflows/model-tests.yml'
   workflow_dispatch:
 
@@ -28,11 +29,14 @@ jobs:
           python - <<'PY'
           from pathlib import Path
           html=Path("dashboard/index.html").read_text(encoding="utf-8")
-          start=html.index("<script>")+len("<script>")
-          end=html.index("</script>",start)
-          Path("/tmp/dashboard-syntax.js").write_text(html[start:end],encoding="utf-8")
+          import re
+          blocks=re.findall(r'<script(?:\\s[^>]*)?>(.*?)</script>',html,re.S|re.I)
+          assert blocks, "No inline JavaScript found"
+          for idx,code in enumerate(blocks):
+              Path(f"/tmp/dashboard-syntax-{idx}.js").write_text(code,encoding="utf-8")
+          print(f"Found {len(blocks)} inline JS blocks")
           PY
-          node --check /tmp/dashboard-syntax.js
+          for script in /tmp/dashboard-syntax-*.js; do node --check "$script"; done
       - name: Validate repricing scripts and rolling-week calculations
         run: |
           node --check dashboard/repricing.js
