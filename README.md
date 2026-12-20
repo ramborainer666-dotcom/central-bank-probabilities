@@ -107,3 +107,23 @@ Der Server aktualisiert den lokalen GitHub-Checkout beim Start und danach alle *
 Ein offenes Browserfenster wird **nicht** automatisch alle 15 Minuten neu geladen. Bei Bedarf die Webseite mit `F5` aktualisieren. Wenn die Seite bereits offen ist, kann sie während der 15-minütigen Git-Synchronisation unverändert angezeigt bleiben.
 
 Voraussetzungen: Python und Git sind auf dem Windows-PC installiert; `py` muss in der Eingabeaufforderung funktionieren. Die früheren Befehle `py -m http.server` und `python -m http.server` sollten ab dieser Umstellung **nicht parallel** benutzt werden, da Port 8766 sonst belegt ist.
+
+## Weekly Repricing Monitor – rollierende sieben Kalendertage (v0.8)
+
+Die Startseite zeigt jetzt ein automatisches **7-Tage-Repricing-Review** oberhalb der bisherigen historischen Hike-Grafik:
+
+- Heatmap pro Zentralbank für **3, 6, 9 und 12 Monate**; grün bedeutet hawkisheres, rot dovisheres Repricing. Fehlende Marktpreise bleiben leer.
+- Wählbares Ranking der stärksten Verschiebungen auf 6M oder 12M.
+- Für die links angeklickte Bank Zinspfad-Vergleich (aktuell gegen rund 7 Tage zuvor) im selben Zukunftshorizont. Ältere Linie ist transparent.
+- Automatische, kopierbare Wochen-Notiz sowie Veränderungen der relativen Zinserwartungen in zwölf FX-Paaren (6M/12M).
+- Separate Tabelle der Veränderungen in **Prozentpunkten (pp)** beim nächsten *identischen* Meeting für alle Banken, sofern zwei vergleichbare Snapshots vorhanden sind.
+
+**Wichtig zur Methodik:**
+1. Der letzte Snapshot muss innerhalb der vergangenen **5 Kalendertage** liegen. Verglichen wird mit einem historischen Snapshot ungefähr 7 Tage zuvor, maximal 3 Tage vor dem Zielstichtag (und höchstens 12 Stunden danach). Die tatsächlichen Vergleichsdatumswerte werden angezeigt. So kann auch ein Wochenende überbrückt werden, ohne einen fehlenden Marktwert zu erfinden.
+2. bp-Repricing = Veränderung der impliziten erwarteten Rate, jeweils bezogen auf den in der Quelle abgeleiteten Ausgangszins bei einem *gleichen relativen Zukunftshorizont* von 3/6/9/12 Monaten. Zwischen datierten Meetings gilt der letzte veröffentlichte implizite Sitzungssatz; **hinter dem letzten eingepreisten Meeting wird nichts extrapoliert**. Feiertage, zwischenzeitliche Zentralbankentscheidungen oder Quellwechsel können die Vergleichbarkeit mindern.
+3. **BoC wird nicht in bp-Heatmap oder FX-Spread-Matrix aufgenommen:** Polymarket bietet Meeting-Quoten, aber keinen CORRA/OIS-Zinspfad. BoC erscheint nur in der pp-Tabelle als Prognosemarkt.
+4. **RBA**-Werte stammen aus dem separaten futuresbasierten Modell von RBA Rate Watch. Der Rest des bp-Zinspfads kommt von Central Bank Watch. Diese unterschiedliche Methodik wird ausdrücklich angezeigt; Vergleiche sind indikativ und nicht wie identische OIS-Forward-Kurven zu behandeln.
+5. Die Prozentspalten unterscheiden strikt **kumulierte** Central-Bank-Watch-Wahrscheinlichkeiten von den **isolierten** RBA-Modell- und BoC-Prognosemarkt-Wahrscheinlichkeiten. Sie werden nicht in einem gemeinsamen pp-Ranking verrechnet.
+6. Repricing-Berechnung und Darstellungslogik liegen in `dashboard/repricing.js` und `dashboard/repricing-ui.js`, mit Node-Tests in `tests/test_repricing.cjs`. Der bestehende GitHub-Collector bleibt unverändert. Kein manueller Import nötig.
+
+**Lokal** übernimmt der unsichtbare `local_server.py` alle 15 Minuten `git pull --ff-only`. Nach einem Update die geöffnete Webseite bei Bedarf mit F5 neu laden; die Anzeige berechnet den sieben Tage zurückliegenden Vergleich jedes Mal aus den bereits gespeicherten Roh-Snapshots neu.
