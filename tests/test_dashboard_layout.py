@@ -73,7 +73,7 @@ class DashboardLayoutTests(unittest.TestCase):
         self.assertIn('max-height:calc(100dvh - var(--bank-strip-height, 170px) - 20px)',self.page)
 
     def test_bank_metadata_only_on_hover(self):
-        self.assertIn("title='+esc(source+'",self.page)
+        self.assertIn('title="\'+esc(source+',self.page)
         self.assertIn('title="\'+esc(hover)',self.page)
         self.assertNotIn('bank-history-title',self.page)
         self.assertNotIn('<div class="small">\'+esc(source)',self.page)
