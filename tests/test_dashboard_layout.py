@@ -51,6 +51,17 @@ class DashboardLayoutTests(unittest.TestCase):
                        'data-period-weeks="3"', 'data-reprice-horizon="3"'):
             self.assertIn(needle, self.body)
 
+    def test_vertical_ranking_and_week_controls(self):
+        main = self.body
+        self.assertIn('class="repricing-filter-rail"', main)
+        self.assertLess(main.index('class="repricing-filter-rail"'),main.index('class="panel repricing-panel"'))
+        self.assertIn('class="filter-stack"', main)
+        for month in (3,6,9,12):
+            self.assertIn(f'data-reprice-horizon="{month}"',main)
+        for weeks in (1,2,3,4,6,8):
+            self.assertIn(f'data-period-weeks="{weeks}"',main)
+        self.assertIn('flex-direction:column',self.page)
+
     def test_meeting_delta_heatmap_inside_top_bank_cards(self):
         self.assertIn('function bankDeltaHeatmap(b,meetingDate)', self.page)
         self.assertIn("bankDeltaHeatmap(b,r.meeting_date)", self.page)
