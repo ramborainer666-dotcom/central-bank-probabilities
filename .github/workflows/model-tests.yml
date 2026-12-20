@@ -30,7 +30,7 @@ jobs:
           from pathlib import Path
           html=Path("dashboard/index.html").read_text(encoding="utf-8")
           import re
-          blocks=re.findall(r'<script(?:\\s[^>]*)?>(.*?)</script>',html,re.S|re.I)
+          blocks=re.findall(r'<script(?:\s[^>]*)?>(.*?)</script>',html,re.S|re.I)
           assert blocks, "No inline JavaScript found"
           for idx,code in enumerate(blocks):
               Path(f"/tmp/dashboard-syntax-{idx}.js").write_text(code,encoding="utf-8")
