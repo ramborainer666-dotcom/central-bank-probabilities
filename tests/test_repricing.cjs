@@ -18,8 +18,8 @@ test("seven-day baseline tolerates holidays, but not missing history",()=>{
 });
 test("compute three and six month repricing in bp only for supported months",()=>{
  const t=Date.parse("2026-12-18T12:00:00Z"),old=t-7*DAY;
- const a=[row("FED",t,"2027-01-27",4.25,25),row("FED",t,"2027-03-17",4.5,25),row("FED",t,"2027-06-09",4.75,25)];
- const b=[row("FED",old,"2027-01-27",4.1,10),row("FED",old,"2027-03-17",4.2,10),row("FED",old,"2027-06-09",4.3,10)];
+ const a=[row("FED",t,"2027-01-27",4.25,25),row("FED",t,"2027-03-17",4.5,25),row("FED",t,"2027-06-09",4.75,25),row("FED",t,"2027-07-28",4.8,5)];
+ const b=[row("FED",old,"2027-01-27",4.1,10),row("FED",old,"2027-03-17",4.2,10),row("FED",old,"2027-06-09",4.3,10),row("FED",old,"2027-07-28",4.4,10)];
  const results=R.build({mainLatest:{retrieved_at:new Date(t).toISOString(),records:a},mainHistory:[...a,...b]},t+DAY);
  assert.ok(Math.abs(results.rates.FED.changes[3]-40)<1e-7);
  assert.ok(Math.abs(results.rates.FED.changes[6]-45)<1e-7);
