@@ -62,13 +62,18 @@ class DashboardLayoutTests(unittest.TestCase):
             self.assertIn(f'data-period-weeks="{weeks}"',main)
         self.assertIn('flex-direction:column',self.page)
 
-    def test_meeting_delta_heatmap_inside_top_bank_cards(self):
-        self.assertIn('function bankDeltaHeatmap(b,meetingDate)', self.page)
-        self.assertIn("bankDeltaHeatmap(b,r.meeting_date)", self.page)
-        self.assertIn('class="bank-delta-grid"', self.page)
-        self.assertIn('window.bankMeetingRepricing?.meetings?.[b]', self.page)
-        self.assertNotIn('id="repricingMeetings"', self.body)
-        self.assertNotIn('id="weeklyCurve"', self.body)
+    def test_historical_probability_bar_replaces_delta_heatmap(self):
+        self.assertIn('function historicalProbabilityBar(b,meetingDate)',self.page)
+        self.assertIn('historicalProbabilityBar(b,r.meeting_date)',self.page)
+        self.assertIn('comparison.previousAt',self.page)
+        self.assertIn('comparison.meetingDate===meetingDate',self.page)
+        self.assertIn('comparison.previous[key]',self.page)
+        self.assertIn('bank-history-bar',self.page)
+        self.assertIn('Kein vergleichbarer historischer Snapshot',self.page)
+        self.assertNotIn('bankDeltaHeatmap(',self.page)
+        self.assertNotIn('bank-delta-grid',self.page)
+        self.assertNotIn('id="repricingMeetings"',self.body)
+        self.assertNotIn('id="weeklyCurve"',self.body)
 
 if __name__ == "__main__":
     unittest.main()
