@@ -320,7 +320,7 @@ function renderSources(){
  '<p>Quelle: <a href="https://centralbank.watch/" target="_blank" rel="noopener noreferrer">centralbank.watch</a>. Keine offizielle API. Status: '+esc(latest.status||'unbekannt')+'.</p>'+
  (Object.keys(errors).length?'<p class="warn">Abruffehler: '+Object.entries(errors).map(([b,e])=>esc(b+': '+e)).join(' · ')+'</p>':'')+'<p>Ausgefallene Datenquellen werden im Panel als veraltet markiert, statt als aktuell ausgegeben.</p>';
 }
-function render(){renderCards();renderDetail();renderDeltas();renderPath();renderHistory();renderSources()}
+function render(){renderCards();renderDetail();renderDeltas();renderPath();renderHistory();renderSources();if(window.renderWeeklyRepricingCurve)window.renderWeeklyRepricingCurve()}
 document.querySelectorAll('[data-meeting]').forEach(b=>b.onclick=()=>{meeting=+b.dataset.meeting;setActive('meeting',meeting);render()});
 document.querySelectorAll('[data-history-offset]').forEach(b=>b.onclick=()=>{
  const days=Number(b.dataset.historyOffset);
@@ -402,4 +402,6 @@ Promise.all([
 Promise.all([fetch('../data/latest.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('latest.json HTTP '+r.status);return r.json()}),fetch('../data/history.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('history.json HTTP '+r.status);return r.json()})])
 .then(([l,h])=>{latest=l;history=h;$('#status').textContent=(l.records||[]).length?'Daten: '+(l.retrieved_at||'Zeit unbekannt'):'Noch keine Live-Daten. GitHub Actions → Test and collect → Run workflow.';render()})
 .catch(e=>{$('#status').textContent='Daten konnten nicht geladen werden: '+e.message;render()});
-</script></body></html>
+</script>
+<script src="repricing-ui.js"></script>
+</body></html>
