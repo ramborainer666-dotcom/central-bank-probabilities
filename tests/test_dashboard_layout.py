@@ -66,7 +66,7 @@ class DashboardLayoutTests(unittest.TestCase):
         self.assertIn('function historicalProbabilityBar(b,meetingDate)',self.page)
         self.assertIn('historicalProbabilityBar(b,r.meeting_date)',self.page)
         self.assertIn('comparison.previousAt',self.page)
-        self.assertIn('comparison.meetingDate===meetingDate',self.page)
+        self.assertIn('comparison?.meetingDate===meetingDate',self.page)
         self.assertIn('comparison.previous[key]',self.page)
         self.assertIn('bank-history-bar',self.page)
         self.assertIn('Kein vergleichbarer historischer Snapshot',self.page)
