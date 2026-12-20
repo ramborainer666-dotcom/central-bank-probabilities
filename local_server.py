@@ -1,7 +1,7 @@
 """Local, background-capable Central Bank Dashboard server.
 
 Standard-library only. Bind to 127.0.0.1 (never the public network).
-Refresh the GitHub checkout every 15 minutes via git pull --ff-only, retaining
+Refresh the GitHub checkout every 90 seconds via git pull --ff-only, retaining
 local files if the network is unavailable or Git reports a conflict.
 """
 from __future__ import annotations
@@ -18,10 +18,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 HOST = "127.0.0.1"
 PORT = 8766
-SYNC_SECONDS = 15 * 60
+SYNC_SECONDS = 90
 LOG = ROOT / "dashboard-sync.log"
 STATUS_LOCK = threading.Lock()
-STATUS = {"last_check_utc": None, "last_success_utc": None, "last_error": None, "server_started_utc": None, "sync_interval_seconds": SYNC_SECONDS}
+STATUS = {"last_check_utc": None, "last_success_utc": None, "last_error": None, "server_started_utc": None, "sync_interval_seconds": SYNC_SECONDS, "checkout_commit": None}
 
 
 def utc_now() -> str:
@@ -57,6 +57,14 @@ def sync_once() -> None:
             result.stderr or result.stdout or "Git returned a nonzero exit code").strip()
     except Exception as exc:
         error = f"{type(exc).__name__}: {exc}"
+    if error is None:
+        try:
+            revision = subprocess.run(["git", "rev-parse", "--short=12", "HEAD"], **kwargs)
+            if revision.returncode == 0:
+                with STATUS_LOCK:
+                    STATUS["checkout_commit"] = revision.stdout.strip()
+        except Exception:
+            pass
     _record_result(error)
 
 
@@ -71,6 +79,13 @@ def updater() -> None:
 class Handler(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(ROOT), **kwargs)
+
+    def end_headers(self):
+        # Never let the browser keep old dashboard assets after a Git pull.
+        # Bank-history JSON changes frequently; those must also be fresh.
+        self.send_header("Cache-Control", "no-store, max-age=0")
+        self.send_header("Pragma", "no-cache")
+        super().end_headers()
 
     def do_GET(self) -> None:
         if self.path.split("?", 1)[0] == "/api/local-sync":
