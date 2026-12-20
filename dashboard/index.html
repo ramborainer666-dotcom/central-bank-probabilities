@@ -199,38 +199,6 @@ function renderCards(){
  }).join('');
  box.querySelectorAll('[data-bank]').forEach(b=>b.onclick=()=>{bank=b.dataset.bank;render()});
 }
-function renderDetail(){
- const r=selected(),p=odds(r,bank);
- const rbaStale=(bank==='RBA'&&!externalReady('RBA'));
- $('#detailtitle').textContent=bank+' · '+(meeting+1)+'. Meeting '+date(r?.meeting_date);
- if(!r||!p){$('#detail').innerHTML='<div class="empty">Keine aktuellen Daten für dieses Meeting</div>';return}
- let out=(rbaStale?'<p class="warn"><strong>⚠ Historische RBA-Daten, nicht aktuell!</strong> Stand: '+esc(externalRBA?.source_asof_utc||'unbekannt')+'. Der Herausgeber hat seitdem kein neues Modell veröffentlicht.</p>':'')+'<p><strong>Quelle:</strong> '+esc(sourceFor(bank))+'</p>';
- if(bank==='BOC'||bank==='RBA'){
-  out+=[['Hike',p.hike,'var(--hike)'],['Hold',p.hold,'var(--hold)'],['Cut',p.cut,'var(--cut)']]
-    .map(([k,v,color])=>'<div style="margin:14px 0"><div class="row"><strong>'+k+'</strong><span>'+pct(v)+'</span></div><div class="bar"><i style="background:'+color+';width:'+Math.max(0,Math.min(100,v))+'%"></i></div></div>').join('');
-  if(bank==='BOC')out+='<p>Preissumme: '+pct(r.raw_sum_pct)+' (nicht auf 100 % normiert). Keine futuresbasierte Rate.</p><p><small>Polymarket-YES-Preise; Handelskosten, Spread und Liquidität können die Summe beeinflussen. Abruf: '+esc(rowTimestamp(r,bank))+'</small></p>';
-  else out+='<p>Implizierter Modellzins: <strong>'+pct(r.implied_rate_pct)+'</strong> · Erwarteter zusätzlicher Schritt: <strong>'+bp(r.expected_move_bps)+'</strong></p><p><small>RBA Rate Watch, CC BY 4.0. Quellstand: '+esc(rowTimestamp(r,bank))+'. Fünf mögliche Zinsschritte werden zu Hike/Hold/Cut zusammengefasst.</small></p>';
-  $('#detail').innerHTML=out;return;
- }
- if(mode==='incremental'){
-   out+='<p><strong>Neue Bewegung an diesem Meeting:</strong> '+pct(r.move_probability_pct)+' ('+esc(r.move_direction)+')</p><p>Erwartete zusätzliche Zinsänderung: <strong>'+bp(r.incremental_expected_bps)+'</strong></p><p class="warn">Eine isolierte Hike/Hold/Cut-Verteilung liegt für diese Quelle nicht vor.</p>';
- }else{
-  out+=[['Hike',p.hike,'var(--hike)'],['Hold',p.hold,'var(--hold)'],['Cut',p.cut,'var(--cut)']].map(([k,v,color])=>'<div style="margin:14px 0"><div class="row"><strong>'+k+'</strong><span>'+pct(v)+'</span></div><div class="bar"><i style="background:'+color+';width:'+v+'%"></i></div></div>').join('')+'<p>Implizierter Zins: <strong>'+pct(r.implied_rate_pct)+'</strong></p><small>Kumuliert gegenüber dem aktuellen Zinsniveau; nicht isolierte Sitzungswahrscheinlichkeiten.</small>';
- }
- $('#detail').innerHTML=out;
-}
-function renderDeltas(){
- const r=selected(),p=odds(r,bank);
- if(!r||!p){$('#deltas').innerHTML='<div class="empty">Keine aktuellen Daten</div>';return}
- const rows=historyFor(bank,r.meeting_date);
- if(rows.length<2){$('#deltas').innerHTML='<div class="empty">Noch keine zwei unterschiedlichen Snapshots für dieses Meeting vorhanden.</div>';return}
- const previous=rows[rows.length-2],q=odds(previous,bank);
- if(!q){$('#deltas').innerHTML='<div class="empty">Vorherige Quelle nicht vergleichbar.</div>';return}
- const diff=(a,b)=>typeof a==='number'&&typeof b==='number'?(a-b>=0?'+':'')+fmt(a-b)+' pp':'k. A.';
- $('#deltas').innerHTML='<p><small>Gleiches Meeting '+date(r.meeting_date)+' · '+esc(sourceFor(bank))+'</small></p><table><tr><th>Ausgang</th><th>Aktuell</th><th>Veränderung</th></tr>'+
-  [['Hike','hike'],['Hold','hold'],['Cut','cut']].map(([label,key])=>'<tr><td>'+label+'</td><td>'+pct(p[key])+'</td><td>'+diff(p[key],q[key])+'</td></tr>').join('')+
-  '</table><p><small>Vorheriger geänderter Snapshot: '+esc(previous.source_asof_utc||previous.retrieved_at)+'</small></p>';
-}
 function plot(canvas,series,{minY=null,maxY=null,suffix='',empty='Keine Daten'}={}){
  const ratio=window.devicePixelRatio||1;const w=canvas.clientWidth||700,h=330;
  canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio);
@@ -328,7 +296,6 @@ document.querySelectorAll('[data-history-offset]').forEach(b=>b.onclick=()=>{
  b.setAttribute('aria-pressed',String(days===7?historyOffsetWeek:historyOffsetMonth));
  renderHistory();
 });
-document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;setActive('mode',mode);render()});
 document.querySelectorAll('[data-path]').forEach(b=>b.onclick=()=>{pathMode=b.dataset.path;setActive('path',pathMode);render()});
 window.addEventListener('resize',()=>{renderPath();renderHistory()});
 
