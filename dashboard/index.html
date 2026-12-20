@@ -242,7 +242,7 @@ main{max-width:1600px}
 <section class="panel"><h2>Transparenz der Datenquellen</h2><div id="sourceInfo" class="muted"></div></section>
 </div></div>
 </main>
-<script src="repricing.js?v=20261220-bank-deltas-1"></script>
+<script src="repricing.js?v=20261220-vertical-controls-fxsort-1"></script>
 <script>
 const BANKS=['FED','ECB','BOE','BOC','RBA','RBNZ','BOJ','SNB'];
 const COLORS={FED:'#3B82D6',ECB:'#7030A0',BOE:'#FF0000',BOC:'#70AD47',RBA:'#ED7D31',RBNZ:'#9900CC',BOJ:'#FFFF00',SNB:'#00B0F0'};
@@ -409,7 +409,7 @@ Promise.all([fetch('../data/latest.json',{cache:'no-store'}).then(r=>{if(!r.ok)t
 .then(([l,h])=>{latest=l;history=h;$('#status').textContent=(l.records||[]).length?'Daten: '+(l.retrieved_at||'Zeit unbekannt'):'Noch keine Live-Daten. GitHub Actions → Test and collect → Run workflow.';render()})
 .catch(e=>{$('#status').textContent='Daten konnten nicht geladen werden: '+e.message;render()});
 </script>
-<script src="repricing-ui.js?v=20261220-bank-deltas-1"></script>
+<script src="repricing-ui.js?v=20261220-vertical-controls-fxsort-1"></script>
 
 <script>
 /* Reload the currently open dashboard when a newer GitHub-synced UI is present.
