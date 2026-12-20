@@ -79,29 +79,45 @@ function baseRate(rows,b){
  if(!numeric(first?.implied_rate_pct)||!numeric(step))return null;
  return first.implied_rate_pct-step/100;
 }
+/* Evaluate each snapshot at the SAME absolute future calendar date.
+ * Policy-rate paths are step functions: only scheduled meetings change the
+ * expectation. Sum the original bp increments (not rounded implied rates).
+ * Never extrapolate beyond the last priced meeting. */
+function curveAtDate(snapshot,b,targetDate){
+ if(b==="BOC"||!Number.isFinite(targetDate)||!Number.isFinite(snapshot?.t)||targetDate<snapshot.t)return null;
+ const rows=snapshot.rows||[];
+ if(!rows.length)return null;
+ const dated=rows.map(r=>({date:Date.parse(r.meeting_date+"T00:00:00Z"),
+   move:b==="RBA"?r.expected_move_bps:r.incremental_expected_bps}))
+   .sort((a,c)=>a.date-c.date);
+ if(dated.some(r=>!Number.isFinite(r.date)))return null;
+ if(targetDate>dated[dated.length-1].date+DAY)return null;
+ let sum=0;
+ for(const r of dated){
+   if(r.date>targetDate)break;
+   if(!numeric(r.move))return null;
+   sum+=r.move;
+ }
+ return sum;
+}
 function curveAt(snapshot,b,horizonMonths){
- if(b==="BOC")return null;
- const rows=snapshot?.rows||[];
- const base=baseRate(rows,b);
- if(base===null||!rows.length)return null;
- const horizon=addMonths(snapshot.t,horizonMonths);
- const last=Date.parse(rows[rows.length-1].meeting_date+"T00:00:00Z");
- if(horizon>last)return null; // No extrapolation beyond last priced meeting
- const available=rows.filter(r=>Date.parse(r.meeting_date+"T00:00:00Z")<=horizon);
- if(!available.length)return 0; // No intervening meeting yet
- const lastRate=available[available.length-1].implied_rate_pct;
- return numeric(lastRate)?(lastRate-base)*100:null;
+ if(!snapshot)return null;
+ return curveAtDate(snapshot,b,addMonths(snapshot.t,horizonMonths));
 }
 function repricing(b,pair){
- if(!pair?.before||!pair?.current)return null;
- if(b==="BOC")return null;
+ if(!pair?.before||!pair?.current||b==="BOC")return null;
  const changes={};const curves={current:{},previous:{}};
+ const targetDates={};
  for(const m of MONTHS){
-   const a=curveAt(pair.current,b,m),p=curveAt(pair.before,b,m);
+   // Anchor BOTH snapshots to the date m months after the CURRENT snapshot.
+   const fixedDate=addMonths(pair.current.t,m);
+   const a=curveAtDate(pair.current,b,fixedDate);
+   const p=curveAtDate(pair.before,b,fixedDate);
+   targetDates[m]=new Date(fixedDate).toISOString().slice(0,10);
    curves.current[m]=a;curves.previous[m]=p;
-   changes[m]=numeric(a)&&numeric(p)?a-p:null;
+   changes[m]=numeric(a)&&numeric(p)?Math.round((a-p)*100000)/100000:null;
  }
- return {bank:b,currency:CURRENCIES[b],source:sourceType(b),changes,curves,
+ return {bank:b,currency:CURRENCIES[b],source:sourceType(b),changes,curves,targetDates,
   latestAt:new Date(pair.current.t).toISOString(),
   previousAt:new Date(pair.before.t).toISOString(),
   elapsedDays:pair.elapsedDays};
@@ -163,5 +179,5 @@ function relative(pair,rates,month){
  return numeric(x)&&numeric(y)?x-y:null;
 }
 const CURRENCIES_TO_BANK=Object.fromEntries(Object.entries(CURRENCIES).map(([k,v])=>[v,k]));
-return {BANKS,MONTHS,WEEKS,CURRENCIES,DAY,addMonths,snapshotRows,makeSourceHistory,weekPair,curveAt,repricing,meetingChange,build,relative,sortedFxChanges,sourceType};
+return {BANKS,MONTHS,WEEKS,CURRENCIES,DAY,addMonths,snapshotRows,makeSourceHistory,weekPair,curveAt,curveAtDate,repricing,meetingChange,build,relative,sortedFxChanges,sourceType};
 });
