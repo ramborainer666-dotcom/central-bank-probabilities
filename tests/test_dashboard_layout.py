@@ -72,6 +72,12 @@ class DashboardLayoutTests(unittest.TestCase):
         self.assertIn('new ResizeObserver(sync).observe(strip)',self.page)
         self.assertIn('max-height:calc(100dvh - var(--bank-strip-height, 170px) - 20px)',self.page)
 
+    def test_bank_metadata_only_on_hover(self):
+        self.assertIn("title='+esc(source+'",self.page)
+        self.assertIn('title="\'+esc(hover)',self.page)
+        self.assertNotIn('bank-history-title',self.page)
+        self.assertNotIn('<div class="small">\'+esc(source)',self.page)
+
     def test_historical_probability_bar_replaces_delta_heatmap(self):
         self.assertIn('function historicalProbabilityBar(b,meetingDate)',self.page)
         self.assertIn('historicalProbabilityBar(b,r.meeting_date)',self.page)
