@@ -61,3 +61,24 @@ test("ranking never labels a positive bp shift as dovish",()=>{
  assert.equal(results.rankings[6].top.bank,"FED");
  assert.equal(results.rankings[6].bottom,null);
 });
+
+test("selectable 1, 2, 3, 4, 6, 8 week windows pick the appropriate historical snapshot",()=>{
+ const now=Date.parse("2026-12-20T12:00:00Z");
+ const recent=now-2*DAY;
+ const a=[1,2,3,4,6,8].map(w=>({t:recent-w*7*DAY,rows:[]}));
+ a.push({t:recent,rows:[]});
+ for(const w of [1,2,3,4,6,8]){
+   const pair=R.weekPair(a,now,w);
+   assert.equal(pair.weeks,w);
+   assert.equal(pair.elapsedDays,w*7);
+ }
+ assert.equal(R.WEEKS.length,6);
+ assert.match(R.weekPair(a,now,5).reason,/Ungültiger Rückblick/);
+});
+test("longer lookback never fabricates missing historical observations",()=>{
+ const now=Date.parse("2026-12-20T12:00:00Z");
+ const recent=now-2*DAY;
+ const a=[{t:recent-7*DAY,rows:[]},{t:recent,rows:[]}];
+ assert.equal(R.weekPair(a,now,1).elapsedDays,7);
+ assert.match(R.weekPair(a,now,8).reason,/56 Tage/);
+});
