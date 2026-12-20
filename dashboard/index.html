@@ -92,7 +92,7 @@ main{max-width:1600px}
 </div></div>
 <section class="panel repricing-panel">
 <div class="repricing-controls"><h2>Central Bank Repricing · <span id="repricePeriodTitle">letzte 1 Woche</span></h2>
-<div class="buttons"><button class="choice selected" data-reprice-horizon="6">6M-Ranking</button><button class="choice" data-reprice-horizon="12">12M-Ranking</button></div></div>
+<div class="buttons"><button class="choice" data-reprice-horizon="3">3M-Ranking</button><button class="choice selected" data-reprice-horizon="6">6M-Ranking</button><button class="choice" data-reprice-horizon="12">12M-Ranking</button></div></div>
 <div class="row"><strong class="repricing-caption">Vergangener Zeitraum:</strong>
 <div class="buttons" role="group" aria-label="Rückblick auswählen">
 <button class="choice selected" data-period-weeks="1" aria-pressed="true">1 Woche</button>
@@ -109,11 +109,10 @@ main{max-width:1600px}
 <canvas id="weeklyCurve" role="img" aria-label="Zinspfad aktuell und vor sieben Tagen"></canvas>
 <div id="weeklyCurveLegend" class="repricing-legend"></div>
 <p id="weeklyCurveNote" class="repricing-caption"></p></section>
-<section class="panel"><div class="row"><h2>Wöchentliche FX-Notiz</h2><button class="choice" id="copyWeeklyNote">Notiz kopieren</button></div>
-<div class="repricing-note" id="weeklyNote">Berechne Wochenvergleich …</div>
-<h2 style="margin-top:18px">Relative Veränderung der Zinserwartungen</h2>
+<section class="panel">
+<h2>Relative Veränderung der Zinserwartungen</h2>
 <div class="row"><p class="repricing-caption">Δ Erwartung Basiswährung minus Δ Erwartung Kurswährung (bp).</p>
-<div class="buttons"><button class="choice selected" data-fx-horizon="6">6M</button><button class="choice" data-fx-horizon="12">12M</button></div></div>
+<div class="buttons"><button class="choice" data-fx-horizon="3">3M</button><button class="choice selected" data-fx-horizon="6">6M</button><button class="choice" data-fx-horizon="12">12M</button></div></div>
 <div id="repricingFX"></div></section>
 <section class="panel"><h2>Hike / Hold / Cut · Veränderung beim nächsten Meeting · <span id="meetingChangePeriod">Rückblick 1 Woche</span></h2>
 <p class="repricing-caption">Veränderungen in Prozentpunkten (pp), nur für dasselbe Meeting derselben Quelle. Central Bank Watch = kumuliert, RBA = isoliertes Modell, BoC = Prognosemarkt.</p>
@@ -132,16 +131,6 @@ main{max-width:1600px}
 <div class="buttons"><button class="choice selected" data-path="all">Alle Meetings</button><button class="choice" data-path="two">Nur 2 Meetings</button></div></div>
 <div id="leader" class="muted"></div><canvas id="path" role="img" aria-label="Vergleich erwarteter Zinsänderungen der Zentralbanken"></canvas>
 <div class="legend" id="legend"></div><p><small>Linien zeigen implizite Zinspfade. BoC-Prognosemarktpreise liefern keinen Zinspfad. Ein gemeinsamer Datenhorizont ist nur näherungsweise vergleichbar.</small></p></section>
-<div class="twocol">
-<section class="panel"><div class="row"><h2 id="detailtitle">Wahrscheinlichkeiten</h2><div class="buttons"><button class="choice selected" data-mode="cumulative">Kumuliert</button><button class="choice" data-mode="incremental">Meeting isoliert</button></div></div>
-<div id="detail"></div></section>
-<section class="panel"><h2>Veränderung gegenüber dem letzten Snapshot</h2><div id="deltas"></div></section>
-</div>
-<section class="panel"><h2>BoC · Prognosemarkt-Wahrscheinlichkeiten (Polymarket API)</h2><div id="bocMarketOdds" class="muted">Prüfe Marktdaten …</div><p><small>Separater Datenkanal: gehandelte Prognosemarktpreise über die offizielle öffentliche <a href="https://docs.polymarket.com/api-reference/events/get-event-by-slug" target="_blank" rel="noopener noreferrer">Gamma API</a>; keine CORRA-/OIS-basierten Zinserwartungen. Bei unvollständiger oder illiquider Preisstellung wird kein Wert ausgegeben.</small></p></section>
-<section class="panel"><h2>RBA · Open-Data-Wahrscheinlichkeiten (CC BY 4.0)</h2><div id="rbaOpenData" class="muted">Datenquelle wird geprüft …</div><p><small>Modellierte Wahrscheinlichkeiten von <a href="https://rbaratewatch.com/methodology/" target="_blank" rel="noopener noreferrer">RBA Rate Watch</a>, CC BY 4.0, kein TradingView-/Barchart-Scraping. Nur gültige neue Snapshots, getrennt von den bisherigen Central-Bank-Watch-Daten.</small></p></section>
-<section class="panel"><h2>Offizielle Referenzzinssätze · BOC / RBA</h2>
-<div id="officialRates" class="muted">Lade offizielle Zinsdaten …</div>
-<p><small>Dies sind veröffentlichte aktuelle bzw. zuletzt verfügbare Zinsen, keine impliziten Erwartungen und keine Wahrscheinlichkeiten. Quelle und Gültigkeitsdatum werden getrennt ausgewiesen.</small></p></section>
 <section class="panel"><h2>Eigene Futures-Berechnung · getrennte Modellwerte</h2><div id="modeldata" class="muted"><p>Noch keine autorisierten Futureskurse eingespeist.</p></div><p><small>Diese Werte sind modellierte Wahrscheinlichkeiten (Hold vs. genau ein 25-bp-Hike/Cut). Sie werden nicht mit den Wahrscheinlichkeiten von centralbank.watch vermischt.</small></p></section>
 <section class="panel"><h2>Transparenz der Datenquellen</h2><div id="sourceInfo" class="muted"></div></section>
 </div></div>
@@ -329,7 +318,7 @@ function renderSources(){
  '<p>Quelle: <a href="https://centralbank.watch/" target="_blank" rel="noopener noreferrer">centralbank.watch</a>. Keine offizielle API. Status: '+esc(latest.status||'unbekannt')+'.</p>'+
  (Object.keys(errors).length?'<p class="warn">Abruffehler: '+Object.entries(errors).map(([b,e])=>esc(b+': '+e)).join(' · ')+'</p>':'')+'<p>Ausgefallene Datenquellen werden im Panel als veraltet markiert, statt als aktuell ausgegeben.</p>';
 }
-function render(){renderCards();renderDetail();renderDeltas();renderPath();renderHistory();renderSources();if(window.renderWeeklyRepricingCurve)window.renderWeeklyRepricingCurve()}
+function render(){renderCards();renderPath();renderHistory();renderSources();if(window.renderWeeklyRepricingCurve)window.renderWeeklyRepricingCurve()}
 document.querySelectorAll('[data-meeting]').forEach(b=>b.onclick=()=>{meeting=+b.dataset.meeting;setActive('meeting',meeting);render()});
 document.querySelectorAll('[data-history-offset]').forEach(b=>b.onclick=()=>{
  const days=Number(b.dataset.historyOffset);
@@ -345,47 +334,6 @@ window.addEventListener('resize',()=>{renderPath();renderHistory()});
 
 
 
-
-async function loadBocMarketOdds(){
- try{
- const resp=await fetch('../data/boc_prediction_market_latest.json',{cache:'no-store'});
- if(!resp.ok)throw Error('Missing file');
- const doc=await resp.json(),rows=doc.records||[];
- if(!rows.length){$('#bocMarketOdds').innerHTML='<p>Noch keine anhand der offiziellen API bestätigten Prognosemarktpreise gespeichert.</p>';return}
- const age=(Date.now()-Date.parse(doc.retrieved_at))/3600000;
- if(!Number.isFinite(age)||age>48||age<-.2){$('#bocMarketOdds').innerHTML='<p class="warn">Letzter gespeicherter BoC-Snapshot ist älter als 48 Stunden. Keine aktuellen Wahrscheinlichkeiten verfügbar.</p>';return}
- $('#bocMarketOdds').innerHTML='<table><tr><th>Meeting</th><th>Cut</th><th>Hold</th><th>Hike</th><th>Preis-Summe</th><th>Link</th></tr>'+rows.map(r=>'<tr><td>'+date(r.meeting_date)+'</td><td>'+pct(r.probabilities_pct.cut)+'</td><td>'+pct(r.probabilities_pct.hold)+'</td><td>'+pct(r.probabilities_pct.hike)+'</td><td>'+pct(r.raw_sum_pct)+'</td><td><a href="'+esc(r.source_url)+'" target="_blank" rel="noopener noreferrer">Markt</a></td></tr>').join('')+'</table><p><small>API-Abruf: '+esc(doc.retrieved_at)+'. Der Spread zwischen angebotenen Preisen kann die Summen verzerren. Keine Normalisierung auf 100 %.</small></p>';
- }catch(e){$('#bocMarketOdds').textContent='BoC-Prognosemarktdaten momentan nicht verfügbar.'}
-}
-loadBocMarketOdds();
-
-async function loadRbaOpenData(){
- try{
- const response=await fetch('../data/rba_external_model_latest.json',{cache:'no-store'});
- if(!response.ok)throw Error('HTTP '+response.status);
- const doc=await response.json(),rows=doc.records||[];
- if(!rows.length){$('#rbaOpenData').innerHTML='<p>Noch kein aktueller, vollständig validierter Datensatz verfügbar.</p>';return}
- const age=(Date.now()-Date.parse(doc.source_asof_utc))/3600000;
- if(!Number.isFinite(age)||age<-.2){$('#rbaOpenData').innerHTML='<p class="warn">Quellenzeitstempel ist ungültig. Keine Werte angezeigt.</p>';return}
- const stale=age>72;
- const warning=stale?'<p class="warn"><strong>⚠ VERALTET:</strong> Letzter bestätigter RBA-Modellstand vom '+esc(doc.source_asof_utc)+'. Nicht als aktuelle Marktwahrscheinlichkeit verwenden.</p>':'';
- $('#rbaOpenData').innerHTML=warning+'<p>Quelle zuletzt aktualisiert: '+esc(doc.source_asof_utc)+'</p><table><tr><th>Meeting</th><th>Cut</th><th>Hold</th><th>Hike</th><th>Erwartung</th></tr>'+rows.slice(0,9).map(r=>'<tr><td>'+date(r.meeting_date)+'</td><td>'+pct(r.probabilities_pct.cut)+'</td><td>'+pct(r.probabilities_pct.hold)+'</td><td>'+pct(r.probabilities_pct.hike)+'</td><td>'+bp(r.expected_move_bps)+'</td></tr>').join('')+'</table>';
- }catch(e){$('#rbaOpenData').textContent='Kein verifizierter RBA-Modellsnapshot.'}
-}
-loadRbaOpenData();
-
-async function loadOfficialRates(){
- try{
-  const response=await fetch('../data/official_reference_latest.json',{cache:'no-store'});
-  if(!response.ok)throw Error('HTTP '+response.status);
-  const d=await response.json();
-  const values=d.records||[];
-  if(!values.length){$('#officialRates').innerHTML='<p>Noch keine verifizierten amtlichen Referenzdaten gespeichert.</p>';return;}
-  const stale=new Set(d.stale_banks||[]);
-  $('#officialRates').innerHTML='<table><tr><th>Bank</th><th>Referenzsatz</th><th>Zins</th><th>Gültig seit</th><th>Status</th></tr>'+values.map(r=>'<tr><td>'+esc(r.bank)+'</td><td>'+esc(r.rate_name)+'</td><td>'+pct(r.rate_pct)+'</td><td>'+esc(r.as_of_date)+'</td><td>'+(stale.has(r.bank)?'⚠ Letzter Stand':'Quellenabruf erfolgreich')+'</td></tr>').join('')+'</table><p><small>Letzter Abruf: '+esc(d.retrieved_at||'unbekannt')+'. <a href="https://www.bankofcanada.ca/rates/interest-rates/corra/" target="_blank" rel="noopener noreferrer">BoC CORRA</a> · <a href="https://www.rba.gov.au/cash-rate-target-overview.html" target="_blank" rel="noopener noreferrer">RBA Cash Rate</a></small></p>';
- }catch(e){$('#officialRates').textContent='Referenzzins-Datei kann momentan nicht geladen werden.';}
-}
-loadOfficialRates();
 
 async function loadModel(){
  try{
