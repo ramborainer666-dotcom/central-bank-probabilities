@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de"><head><meta charset="UTF-8"><meta name="dashboard-release" content="2026-12-20-layout-202"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="de"><head><meta charset="UTF-8"><meta name="dashboard-release" content="2026-12-20-side-by-side-1"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Central Bank Probability Monitor</title>
 <style>
 :root{color-scheme:dark;--bg:#080d15;--panel:#0e1622;--edge:#233248;--muted:#91a2b9;--txt:#e6eff9;--hike:#24b47e;--hold:#a0aec0;--cut:#f07172}
@@ -127,6 +127,29 @@ main{max-width:1600px}
  .bank-sidebar .grid{display:flex;flex-direction:row;grid-template-columns:none}
 }
 
+
+/* Side-by-side top analysis: repricing left, implied rate paths right. */
+.top-analytics-grid{
+ display:grid;
+ grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);
+ gap:16px;
+ align-items:start;
+ width:100%;
+}
+.top-analytics-grid>.panel{
+ margin-top:0;
+ min-width:0;
+ width:100%;
+ max-width:none;
+}
+.top-analytics-grid .repricing-panel{padding:12px 14px}
+.top-analytics-grid .path-panel{padding:14px}
+.top-analytics-grid .path-panel canvas{height:320px}
+@media(max-width:1000px){
+ .top-analytics-grid{grid-template-columns:1fr}
+ .top-analytics-grid>.panel{width:100%;max-width:none}
+}
+
 </style></head>
 <body>
 <header><h1>Central Bank Probability Monitor</h1><div id="status" class="muted">Lade Daten…</div></header>
@@ -137,6 +160,7 @@ main{max-width:1600px}
 <div id="banks" class="grid"></div>
 </aside>
 <div class="analysis-area">
+<div class="top-analytics-grid">
 <section class="panel repricing-panel">
 <div class="repricing-controls"><h2>Central Bank Repricing · <span id="repricePeriodTitle">letzte 1 Woche</span></h2>
 <div class="buttons"><button class="choice" data-reprice-horizon="3">3M-Ranking</button><button class="choice selected" data-reprice-horizon="6">6M-Ranking</button><button class="choice" data-reprice-horizon="12">12M-Ranking</button></div></div>
@@ -152,6 +176,11 @@ main{max-width:1600px}
 <p class="repricing-caption">Veränderung des erwarteten Zinspfads in Basispunkten, jeweils zum identischen relativen Zukunftshorizont. Kein Vergleich unterschiedlicher Wahrscheinlichkeitsmodelle.</p>
 <div id="repricingSummary" class="repricing-summary"></div><div id="repricingHeatmap"></div>
 <p id="repricingCoverage" class="repricing-caption"></p></section>
+<section class="panel path-panel"><div class="row"><h2>Implied Policy Rate Paths – relativ zur aktuellen Rate (bps)</h2>
+<div class="buttons"><button class="choice selected" data-path="all">Alle Meetings</button><button class="choice" data-path="two">Nur 2 Meetings</button></div></div>
+<div id="leader" class="muted"></div><canvas id="path" role="img" aria-label="Vergleich erwarteter Zinsänderungen der Zentralbanken"></canvas>
+<div class="legend" id="legend"></div><p><small>Linien zeigen implizite Zinspfade. BoC-Prognosemarktpreise liefern keinen Zinspfad. Ein gemeinsamer Datenhorizont ist nur näherungsweise vergleichbar.</small></p></section>
+</div>
 <section class="panel"><div class="row"><h2>Policy-Rate-Kurve · aktuell gegen <span id="weeklyCurvePeriod">vor 1 Woche</span></h2><span id="repricingCurveBank" class="muted"></span></div>
 <canvas id="weeklyCurve" role="img" aria-label="Zinspfad aktuell und vor sieben Tagen"></canvas>
 <div id="weeklyCurveLegend" class="repricing-legend"></div>
@@ -164,10 +193,6 @@ main{max-width:1600px}
 <section class="panel"><h2>Hike / Hold / Cut · Veränderung beim nächsten Meeting · <span id="meetingChangePeriod">Rückblick 1 Woche</span></h2>
 <p class="repricing-caption">Veränderungen in Prozentpunkten (pp), nur für dasselbe Meeting derselben Quelle. Central Bank Watch = kumuliert, RBA = isoliertes Modell, BoC = Prognosemarkt.</p>
 <div id="repricingMeetings"></div></section>
-<section class="panel path-panel"><div class="row"><h2>Implied Policy Rate Paths – relativ zur aktuellen Rate (bps)</h2>
-<div class="buttons"><button class="choice selected" data-path="all">Alle Meetings</button><button class="choice" data-path="two">Nur 2 Meetings</button></div></div>
-<div id="leader" class="muted"></div><canvas id="path" role="img" aria-label="Vergleich erwarteter Zinsänderungen der Zentralbanken"></canvas>
-<div class="legend" id="legend"></div><p><small>Linien zeigen implizite Zinspfade. BoC-Prognosemarktpreise liefern keinen Zinspfad. Ein gemeinsamer Datenhorizont ist nur näherungsweise vergleichbar.</small></p></section>
 <section class="panel"><h2>Eigene Futures-Berechnung · getrennte Modellwerte</h2><div id="modeldata" class="muted"><p>Noch keine autorisierten Futureskurse eingespeist.</p></div><p><small>Diese Werte sind modellierte Wahrscheinlichkeiten (Hold vs. genau ein 25-bp-Hike/Cut). Sie werden nicht mit den Wahrscheinlichkeiten von centralbank.watch vermischt.</small></p></section>
 <section class="panel"><h2>Transparenz der Datenquellen</h2><div id="sourceInfo" class="muted"></div></section>
 </div></div>
