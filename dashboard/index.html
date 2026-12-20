@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de"><head><meta charset="UTF-8"><meta name="dashboard-release" content="2026-12-20-historical-probability-bars-1"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="de"><head><meta charset="UTF-8"><meta name="dashboard-release" content="2026-12-20-sticky-filter-rail-1"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Central Bank Probability Monitor</title>
 <style>
 :root{color-scheme:dark;--bg:#080d15;--panel:#0e1622;--edge:#233248;--muted:#91a2b9;--txt:#e6eff9;--hike:#24b47e;--hold:#a0aec0;--cut:#f07172}
@@ -193,6 +193,43 @@ main{max-width:1600px}
  .top-analytics-grid>.repricing-panel{padding:10px 8px}
 }
 
+
+/* Sticky left filter rail spans the entire analysis height, not just the first grid row.
+   Keep the top central-bank strip unobstructed. */
+.analysis-area{
+ display:grid;
+ grid-template-columns:112px minmax(0,1fr);
+ gap:14px;
+ align-items:start;
+ width:100%;
+}
+.analysis-content{min-width:0}
+.analysis-area>.repricing-filter-rail{
+ position:sticky;
+ top:calc(var(--bank-strip-height, 170px) + 10px);
+ max-height:calc(100vh - var(--bank-strip-height, 170px) - 20px);
+ max-height:calc(100dvh - var(--bank-strip-height, 170px) - 20px);
+ overflow-y:auto;
+ overflow-x:hidden;
+ overscroll-behavior-y:contain;
+ z-index:20;
+ grid-column:1;
+ grid-row:1;
+}
+.analysis-area>.analysis-content{grid-column:2;grid-row:1}
+.analysis-content>.top-analytics-grid{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
+.analysis-content>.top-analytics-grid>.repricing-panel{grid-column:1;grid-row:1}
+.analysis-content>.top-analytics-grid>.path-panel{grid-column:2;grid-row:1}
+@media(max-width:1000px){
+ .analysis-area{grid-template-columns:112px minmax(0,1fr)}
+ .analysis-content>.top-analytics-grid{grid-template-columns:minmax(0,1fr)}
+ .analysis-content>.top-analytics-grid>.repricing-panel{grid-column:1;grid-row:1}
+ .analysis-content>.top-analytics-grid>.path-panel{grid-column:1;grid-row:2}
+}
+@media(max-width:560px){
+ .analysis-area{grid-template-columns:95px minmax(0,1fr);gap:8px}
+}
+
 </style></head>
 <body>
 <header><h1>Central Bank Probability Monitor</h1><div id="status" class="muted">Lade Daten…</div></header>
@@ -203,7 +240,6 @@ main{max-width:1600px}
 <div id="banks" class="grid"></div>
 </aside>
 <div class="analysis-area">
-<div class="top-analytics-grid">
 <aside class="repricing-filter-rail" aria-label="Repricing Steuerung">
 <div class="filter-group"><strong>Ranking</strong>
 <div class="filter-stack" role="group" aria-label="Ranking-Zinshorizont">
@@ -222,6 +258,9 @@ main{max-width:1600px}
 <button class="choice" data-period-weeks="8" aria-pressed="false">8 Wochen</button>
 </div></div>
 </aside>
+<div class="analysis-content">
+<div class="top-analytics-grid">
+
 <section class="panel repricing-panel">
 <div class="repricing-controls"><h2>Central Bank Repricing · <span id="repricePeriodTitle">letzte 1 Woche</span></h2></div>
 <p class="repricing-caption">Veränderung des erwarteten Zinspfads in Basispunkten, jeweils zum identischen relativen Zukunftshorizont. Kein Vergleich unterschiedlicher Wahrscheinlichkeitsmodelle.</p>
@@ -239,7 +278,7 @@ main{max-width:1600px}
 <div id="repricingFX"></div></section>
 <section class="panel"><h2>Eigene Futures-Berechnung · getrennte Modellwerte</h2><div id="modeldata" class="muted"><p>Noch keine autorisierten Futureskurse eingespeist.</p></div><p><small>Diese Werte sind modellierte Wahrscheinlichkeiten (Hold vs. genau ein 25-bp-Hike/Cut). Sie werden nicht mit den Wahrscheinlichkeiten von centralbank.watch vermischt.</small></p></section>
 <section class="panel"><h2>Transparenz der Datenquellen</h2><div id="sourceInfo" class="muted"></div></section>
-</div></div>
+</div></div></div>
 </main>
 <script src="repricing.js?v=20261220-vertical-controls-fxsort-1"></script>
 <script>
@@ -396,6 +435,17 @@ async function loadModel(){
  $('#modeldata').innerHTML='<table><tr><th>Bank</th><th>Meeting</th><th>Erwartung</th><th>Hike</th><th>Hold</th><th>Cut</th><th>Quelle</th></tr>'+rows.map(x=>'<tr><td>'+esc(x.bank)+'</td><td>'+date(x.meeting_date)+'</td><td>'+bp(x.expected_move_bps)+'</td><td>'+pct(x.model_probabilities_pct?.hike)+'</td><td>'+pct(x.model_probabilities_pct?.hold)+'</td><td>'+pct(x.model_probabilities_pct?.cut)+'</td><td>'+esc(x.source)+'</td></tr>').join('')+'</table>';
  }catch(e){$('#modeldata').textContent='Eigene Modellwerte momentan nicht verfügbar.'}
 }
+
+/* The upper bank strip changes height with viewport width and card content. */
+(function(){
+ const strip=document.querySelector(".bank-sidebar");
+ if(!strip)return;
+ const sync=()=>document.documentElement.style.setProperty("--bank-strip-height",Math.ceil(strip.getBoundingClientRect().height)+"px");
+ sync();
+ if(typeof ResizeObserver!=="undefined")new ResizeObserver(sync).observe(strip);
+ else window.addEventListener("resize",sync);
+})();
+
 loadModel();
 
 Promise.all([
