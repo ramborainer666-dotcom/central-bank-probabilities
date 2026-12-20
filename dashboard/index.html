@@ -73,6 +73,60 @@ main{max-width:1600px}
 .repricing-legend span:before{content:"";display:inline-block;width:15px;height:4px;border-radius:2px;background:var(--legend-color);vertical-align:middle;margin-right:5px;opacity:var(--legend-opacity,1)}
 @media(max-width:650px){.repricing-summary{grid-template-columns:1fr}.repricing-table{font-size:11px}.repricing-table td{padding:4px 1px}.repricing-cell{padding:9px 1px}}
 
+
+/* Top-docked bank strip; preserve card internals, only change arrangement. */
+.workspace{display:block;min-width:0}
+.bank-sidebar{
+ position:sticky;top:0;z-index:30;
+ width:100%;max-height:none;min-width:0;
+ overflow:visible;overscroll-behavior:auto;
+ background:#080d15;
+ padding:8px 0 11px;margin:0 0 12px;
+ border-bottom:1px solid var(--edge);
+ box-shadow:0 6px 12px rgba(0,0,0,.24)
+}
+.bank-sidebar h2{margin:0 0 6px;font-size:12px}
+.bank-sidebar .grid{
+ display:flex;flex-direction:row;flex-wrap:nowrap;
+ gap:8px;overflow-x:auto;overflow-y:hidden;
+ scrollbar-width:thin;scrollbar-color:#4b6686 transparent;
+ overscroll-behavior-x:contain;
+ padding:2px 2px 8px;
+}
+.bank-sidebar .bank{flex:1 0 175px;min-width:175px;width:auto;padding:10px 11px}
+.bank-sidebar .bank header{gap:7px}
+.bank-sidebar .bank .stats{gap:5px;font-size:10px}
+.analysis-area{width:100%;min-width:0}
+.repricing-panel{
+ width:76%;max-width:1000px;
+ padding:12px 14px;
+ margin-top:0;
+}
+.repricing-panel h2{margin-bottom:5px}
+.repricing-panel .repricing-caption{margin:4px 0 8px}
+.repricing-panel .repricing-summary{gap:8px;margin:7px 0}
+.repricing-panel .repricing-stat{padding:9px}
+.repricing-panel .repricing-stat strong{font-size:17px}
+.repricing-panel .repricing-table td,
+.repricing-panel .repricing-table th{padding:5px 4px}
+.repricing-panel .repricing-cell{padding:7px 2px}
+@media(max-width:1100px){
+ .workspace{display:block}
+ .bank-sidebar{position:sticky;top:0;max-height:none}
+ .bank-sidebar .grid{display:flex;flex-direction:row;grid-template-columns:none}
+ .repricing-panel{width:90%}
+}
+@media(max-width:800px){
+ .workspace{display:block}
+ .bank-sidebar{position:sticky;top:0;max-height:none}
+ .bank-sidebar .grid{display:flex;flex-direction:row;grid-template-columns:none}
+ .path-panel{width:100%}
+ .repricing-panel{width:100%}
+}
+@media(max-width:520px){
+ .bank-sidebar .grid{display:flex;flex-direction:row;grid-template-columns:none}
+}
+
 </style></head>
 <body>
 <header><h1>Central Bank Probability Monitor</h1><div id="status" class="muted">Lade Daten…</div></header>
@@ -83,13 +137,6 @@ main{max-width:1600px}
 <div id="banks" class="grid"></div>
 </aside>
 <div class="analysis-area">
-<div class="meeting-selector">
-<h2>Wahrscheinlichkeiten je Meeting</h2>
-<div class="buttons">
-<button class="choice selected" data-meeting="0">Meeting 1</button>
-<button class="choice" data-meeting="1">Meeting 2</button>
-<button class="choice" data-meeting="2">Meeting 3</button>
-</div></div>
 <section class="panel repricing-panel">
 <div class="repricing-controls"><h2>Central Bank Repricing · <span id="repricePeriodTitle">letzte 1 Woche</span></h2>
 <div class="buttons"><button class="choice" data-reprice-horizon="3">3M-Ranking</button><button class="choice selected" data-reprice-horizon="6">6M-Ranking</button><button class="choice" data-reprice-horizon="12">12M-Ranking</button></div></div>
@@ -117,16 +164,6 @@ main{max-width:1600px}
 <section class="panel"><h2>Hike / Hold / Cut · Veränderung beim nächsten Meeting · <span id="meetingChangePeriod">Rückblick 1 Woche</span></h2>
 <p class="repricing-caption">Veränderungen in Prozentpunkten (pp), nur für dasselbe Meeting derselben Quelle. Central Bank Watch = kumuliert, RBA = isoliertes Modell, BoC = Prognosemarkt.</p>
 <div id="repricingMeetings"></div></section>
-<section class="panel history-panel">
-<div class="row"><h2>Historische Hike-Wahrscheinlichkeit · gleiches Meeting</h2>
-<div class="buttons">
-<button class="choice" data-history-offset="7" aria-pressed="false">Vor 1 Woche</button>
-<button class="choice" data-history-offset="28" aria-pressed="false">Vor 4 Wochen</button>
-</div></div>
-<div id="historyLegend" class="history-legend"></div>
-<canvas id="historyChart" role="img" aria-label="Historische Wahrscheinlichkeiten mit optionalen zeitversetzten Vergleichskurven"></canvas>
-<p id="historyNote" class="history-note muted">Historische Werte werden nur aus gespeicherten Snapshots gebildet. Bei fehlender Historie werden keine Kurven erfunden.</p>
-</section>
 <section class="panel path-panel"><div class="row"><h2>Implied Policy Rate Paths – relativ zur aktuellen Rate (bps)</h2>
 <div class="buttons"><button class="choice selected" data-path="all">Alle Meetings</button><button class="choice" data-path="two">Nur 2 Meetings</button></div></div>
 <div id="leader" class="muted"></div><canvas id="path" role="img" aria-label="Vergleich erwarteter Zinsänderungen der Zentralbanken"></canvas>
@@ -246,58 +283,14 @@ function renderPath(){
  if(!ranked.length){$('#leader').textContent='Keine vergleichbaren Punkte.';return}
  $('#leader').textContent='Gemeinsamer Datenhorizont '+date(horizon)+': stärkste Straffung '+ranked[0].bank+' ('+bp(ranked[0].bps)+'), geringste Straffung / stärkste Lockerung '+ranked.at(-1).bank+' ('+bp(ranked.at(-1).bps)+'). BoC ausgenommen: Polymarket liefert keine Zinspfadpreise. RBA verwendet ein separates Futures-Modell.';
 }
-function renderHistory(){
- const r=selected();
- const title=$('#historyChart').parentElement.querySelector('h2');
- title.textContent='Historische Hike-Wahrscheinlichkeit · '+sourceFor(bank)+' · gleiches Meeting';
- const legend=$('#historyLegend'),note=$('#historyNote');
- if(!r){legend.innerHTML='';note.textContent='Keine Daten für das ausgewählte Meeting.';plot($('#historyChart'),[],{});return}
- const rows=historyFor(bank,r.meeting_date);
- const points=rows.map(x=>({x:Date.parse(x.source_asof_utc||x.retrieved_at),y:odds(x,bank)?.hike}))
-    .filter(p=>Number.isFinite(p.x)&&Number.isFinite(p.y));
- const current={color:COLORS[bank],points};
- const overlays=[];
- const descriptions=[];
- for(const [enabled,days,opacity,label] of [
-    [historyOffsetWeek,7,0.45,'Vor 1 Woche'],
-    [historyOffsetMonth,28,0.23,'Vor 4 Wochen']
- ]){
-    if(!enabled)continue;
-    const shift=days*86400000;
-    // A point at display time t uses only a genuinely observed point at t-days.
-    // An earlier snapshot is plotted at t=observed_at+days, not synthesized.
-    const shifted=points.filter(p=>p.x+shift<=Date.now())
-                        .map(p=>({x:p.x+shift,y:p.y}));
-    if(shifted.length){
-      overlays.push({color:COLORS[bank],points:shifted,alpha:opacity,lineWidth:2});
-      descriptions.push(label+' (historische Daten um '+days+' Tage nach rechts versetzt)');
-    }else{
-      descriptions.push(label+': noch keine mindestens '+days+' Tage alten Snapshots');
-    }
- }
- plot($('#historyChart'),[current,...overlays],{minY:0,maxY:100,suffix:'%'});
- legend.innerHTML='<span><i style="background:'+COLORS[bank]+'"></i>Aktuelle Historie</span>'+
-   (historyOffsetWeek?'<span><i style="background:'+COLORS[bank]+';opacity:.45"></i>Vor 1 Woche</span>':'')+
-   (historyOffsetMonth?'<span><i style="background:'+COLORS[bank]+';opacity:.23"></i>Vor 4 Wochen</span>':'');
- note.textContent='Vergleich derselben Sitzung ('+date(r.meeting_date)+'). Transparente Linien zeigen ausschließlich gespeicherte ältere Beobachtungen auf einer um 7 bzw. 28 Tage verschobenen Zeitachse. Keine Schätzung. '+descriptions.join(' · ');
-}
 function renderSources(){
  const errors=latest.errors||{};$('#sourceInfo').innerHTML='<p>Letzter Abruf: '+esc(latest.retrieved_at||'noch nicht erfolgt')+'. <strong>Abrufzeit ≠ bestätigte Zeit des Marktdaten-Updates.</strong></p>'+
  '<p>Quelle: <a href="https://centralbank.watch/" target="_blank" rel="noopener noreferrer">centralbank.watch</a>. Keine offizielle API. Status: '+esc(latest.status||'unbekannt')+'.</p>'+
  (Object.keys(errors).length?'<p class="warn">Abruffehler: '+Object.entries(errors).map(([b,e])=>esc(b+': '+e)).join(' · ')+'</p>':'')+'<p>Ausgefallene Datenquellen werden im Panel als veraltet markiert, statt als aktuell ausgegeben.</p>';
 }
-function render(){renderCards();renderPath();renderHistory();renderSources();if(window.renderWeeklyRepricingCurve)window.renderWeeklyRepricingCurve()}
-document.querySelectorAll('[data-meeting]').forEach(b=>b.onclick=()=>{meeting=+b.dataset.meeting;setActive('meeting',meeting);render()});
-document.querySelectorAll('[data-history-offset]').forEach(b=>b.onclick=()=>{
- const days=Number(b.dataset.historyOffset);
- if(days===7)historyOffsetWeek=!historyOffsetWeek;
- if(days===28)historyOffsetMonth=!historyOffsetMonth;
- b.classList.toggle('selected',days===7?historyOffsetWeek:historyOffsetMonth);
- b.setAttribute('aria-pressed',String(days===7?historyOffsetWeek:historyOffsetMonth));
- renderHistory();
-});
+function render(){renderCards();renderPath();renderSources();if(window.renderWeeklyRepricingCurve)window.renderWeeklyRepricingCurve()}
 document.querySelectorAll('[data-path]').forEach(b=>b.onclick=()=>{pathMode=b.dataset.path;setActive('path',pathMode);render()});
-window.addEventListener('resize',()=>{renderPath();renderHistory()});
+window.addEventListener('resize',()=>{renderPath();if(window.renderWeeklyRepricingCurve)window.renderWeeklyRepricingCurve()});
 
 
 
