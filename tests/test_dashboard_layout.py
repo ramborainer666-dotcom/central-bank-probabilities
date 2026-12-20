@@ -33,6 +33,19 @@ class DashboardLayoutTests(unittest.TestCase):
         self.assertIn('cache:"no-store"', self.page)
         self.assertIn('window.location.replace(', self.page)
 
+    def test_top_analysis_panels_are_side_by_side(self):
+        main = self.body
+        self.assertIn('class="top-analytics-grid"', main)
+        start = main.index('class="top-analytics-grid"')
+        repricing = main.index('class="panel repricing-panel"', start)
+        paths = main.index('class="panel path-panel"', repricing)
+        weekly = main.index('id="weeklyCurve"', paths)
+        self.assertLess(repricing, paths)
+        self.assertLess(paths, weekly)
+        self.assertEqual(main.count('class="panel path-panel"'), 1)
+        self.assertIn('grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)', self.page)
+        self.assertIn('@media(max-width:1000px)', self.page)
+
     def test_repricing_and_comparison_controls_remain(self):
         for needle in ('id="repricingHeatmap"', 'id="repricingSummary"',
                        'id="weeklyCurve"', 'data-period-weeks="3"',
