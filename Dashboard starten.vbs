@@ -1,85 +1,105 @@
 Option Explicit
 
-' Central Bank Probability Monitor: start local server invisibly.
-' Double-click this file. No permanent PowerShell window is needed.
-' The server only listens on 127.0.0.1 (not exposed to the network).
+' Central Bank Probability Monitor
+' Starts a separate hidden Python service, not a PowerShell session.
+' On normal double-click, also installs a user-level Windows logon shortcut.
+' No administrator rights required. --quiet suppresses opening browser on logon.
 
-Dim sh, fso, root, url, check, attempt, command, quiet
+Dim sh, fso, root, url, status, silent, attempt
+Dim launch, link, shortcut, installed, command, portOccupied, pyScript
 Set sh = CreateObject("WScript.Shell")
 Set fso = CreateObject("Scripting.FileSystemObject")
 root = fso.GetParentFolderName(WScript.ScriptFullName)
+pyScript = fso.BuildPath(root, "local_server.py")
 url = "http://127.0.0.1:8766/dashboard/index.html"
-quiet = (WScript.Arguments.Count > 0)
-If quiet Then quiet = (LCase(WScript.Arguments(0)) = "--quiet")
+silent = (WScript.Arguments.Count > 0)
+If silent Then silent = (LCase(WScript.Arguments(0)) = "--quiet")
 
-If Not fso.FileExists(fso.BuildPath(root, "dashboard\index.html")) Or Not fso.FileExists(fso.BuildPath(root, "local_server.py")) Then
-  If Not quiet Then MsgBox "dashboard\index.html fehlt. Bitte das komplette GitHub-Projekt verwenden.", vbExclamation, "Central Bank Dashboard"
+If Not fso.FileExists(pyScript) Or Not fso.FileExists(fso.BuildPath(root, "dashboard\index.html")) Then
+  If Not silent Then MsgBox "Projektdateien fehlen. Bitte im richtigen Projektordner starten.", vbExclamation, "Central Bank Dashboard"
   WScript.Quit 1
 End If
 
-check = CheckDashboard(url)
-If check = 2 Then
-  If Not quiet Then MsgBox "Port 8766 ist bereits von einem anderen Webserver belegt." & vbCrLf & "Beende diesen Server und versuche es erneut.", vbExclamation, "Central Bank Dashboard"
+' Automatically set up user Startup shortcut; no separate installation step.
+If Not silent Then
+  On Error Resume Next
+  link = fso.BuildPath(sh.SpecialFolders("Startup"), "Central Bank Dashboard.lnk")
+  Set shortcut = sh.CreateShortcut(link)
+  shortcut.TargetPath = sh.ExpandEnvironmentStrings("%SystemRoot%") & "\System32\wscript.exe"
+  shortcut.Arguments = Chr(34) & WScript.ScriptFullName & Chr(34) & " --quiet"
+  shortcut.WorkingDirectory = root
+  shortcut.Description = "Central Bank Dashboard startet unsichtbar bei Windows Anmeldung"
+  shortcut.Save
+  installed = (Err.Number = 0)
+  Err.Clear
+  On Error GoTo 0
+End If
+
+status = CheckDashboard(url)
+If status = 2 Then
+  If Not silent Then MsgBox "Port 8766 ist durch einen anderen Server belegt. Dashboard wurde nicht gestartet.", vbExclamation, "Central Bank Dashboard"
   WScript.Quit 2
 End If
 
-If check <> 1 Then
-  ' Run without a visible console. Use the installed Windows Python launcher.
-  command = "cmd.exe /d /c py " & Quote(fso.BuildPath(root, "local_server.py"))
+If status <> 1 Then
+  ' Windows Python Launcher for GUI: pyw.exe starts without a console.
+  ' If that command is unavailable, fall back to py.exe in a hidden window.
   On Error Resume Next
-  sh.Run command, 0, False
-  If Err.Number <> 0 Then
-    If Not quiet Then MsgBox "Python konnte nicht gestartet werden: " & Err.Description, vbCritical, "Central Bank Dashboard"
-    WScript.Quit 3
-  End If
+  sh.Run "pyw.exe " & Quote(pyScript), 0, False
+  Err.Clear
   On Error GoTo 0
-
-  check = 0
-  For attempt = 1 To 20
-    WScript.Sleep 400
-    check = CheckDashboard(url)
-    If check <> 0 Then Exit For
-  Next
+  status = Poll(url, 20)
+  If status = 0 Then
+    On Error Resume Next
+    sh.Run "cmd.exe /d /c py.exe " & Quote(pyScript), 0, False
+    Err.Clear
+    On Error GoTo 0
+    status = Poll(url, 20)
+  End If
 End If
 
-Select Case check
+Select Case status
   Case 1
-    If Not quiet Then sh.Run "explorer.exe " & Quote(url), 1, False
+    If Not silent Then
+      sh.Run "explorer.exe " & Quote(url), 1, False
+      If Not installed Then MsgBox "Dashboard gestartet, aber Windows-Autostart konnte nicht eingerichtet werden.", vbExclamation, "Central Bank Dashboard"
+    End If
   Case 2
-    If Not quiet Then MsgBox "Port 8766 liefert eine andere Webseite. Bitte den anderen Server beenden.", vbExclamation, "Central Bank Dashboard"
+    If Not silent Then MsgBox "Ein anderer Webserver belegt Port 8766. Prüfe deinen lokalen Server.", vbExclamation, "Central Bank Dashboard"
   Case Else
-    If Not quiet Then MsgBox "Lokaler Server wurde nicht erreichbar. Pruefe, ob Python (py) installiert ist." & vbCrLf & "Test in PowerShell: py --version", vbCritical, "Central Bank Dashboard"
+    If Not silent Then MsgBox "Dashboard-Server startet nicht. Prüfe dashboard-sync.log und teste in PowerShell: py local_server.py", vbCritical, "Central Bank Dashboard"
 End Select
 
 Function Quote(value)
   Quote = Chr(34) & value & Chr(34)
 End Function
 
-Function CheckDashboard(target)
-  Dim req, body, status
+Function Poll(address, tries)
+  Dim i, result
+  Poll = 0
+  For i = 1 To tries
+    WScript.Sleep 500
+    result = CheckDashboard(address)
+    If result <> 0 Then Poll = result : Exit Function
+  Next
+End Function
+
+Function CheckDashboard(address)
+  Dim request, body, code
   CheckDashboard = 0
   On Error Resume Next
-  Set req = CreateObject("WinHttp.WinHttpRequest.5.1")
-  req.SetTimeouts 600, 600, 1000, 1000
-  req.Open "GET", target, False
-  req.Send
-  If Err.Number <> 0 Then
-    Err.Clear
-    Exit Function
-  End If
-  status = req.Status
-  body = req.ResponseText
-  If Err.Number <> 0 Then
-    Err.Clear
-    Exit Function
-  End If
+  Set request = CreateObject("WinHttp.WinHttpRequest.5.1")
+  request.SetTimeouts 700, 700, 900, 900
+  request.Open "GET", address, False
+  request.Send
+  If Err.Number <> 0 Then Err.Clear : Exit Function
+  code = request.Status
+  body = request.ResponseText
+  If Err.Number <> 0 Then Err.Clear : Exit Function
   On Error GoTo 0
-  If status = 200 Then
-    If InStr(1, body, "Central Bank Probability Monitor", vbTextCompare) > 0 Then
-      CheckDashboard = 1
-    Else
-      CheckDashboard = 2
-    End If
+  If code <> 200 Then CheckDashboard = 2 : Exit Function
+  If InStr(1,body,"Central Bank Probability Monitor",vbTextCompare)>0 Then
+    CheckDashboard = 1
   Else
     CheckDashboard = 2
   End If
