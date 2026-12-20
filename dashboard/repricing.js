@@ -9,6 +9,7 @@
 "use strict";
 const DAY=86400000;
 const MONTHS=[3,6,9,12];
+const WEEKS=[1,2,3,4,6,8];
 const BANKS=["FED","ECB","BOE","BOC","RBA","RBNZ","BOJ","SNB"];
 const CURRENCIES={FED:"USD",ECB:"EUR",BOE:"GBP",BOC:"CAD",RBA:"AUD",RBNZ:"NZD",BOJ:"JPY",SNB:"CHF"};
 const sourceType=b=>b==="BOC"?"prediction_market":b==="RBA"?"futures_model":"cumulative_model";
@@ -60,15 +61,16 @@ function makeSourceHistory(data){
  }
  return groups;
 }
-function weekPair(snapshots,now=Date.now()){
+function weekPair(snapshots,now=Date.now(),weeks=1){
+ if(!WEEKS.includes(weeks))return {reason:"Ungültiger Rückblick"};
  if(!snapshots?.length)return {reason:"Keine Historie"};
  const current=[...snapshots].reverse().find(s=>s.t<=now+5*60000&&s.t>=now-5*DAY);
  if(!current)return {reason:"Kein aktueller Snapshot (älter als 5 Tage)"};
- const target=current.t-7*DAY;
+ const target=current.t-weeks*7*DAY;
  const candidates=snapshots.filter(s=>s.t<=target+12*3600000&&s.t>=target-3*DAY&&s.t<current.t);
- if(!candidates.length)return {current,reason:"Kein Vergleichssnapshot ungefähr 7 Tage zuvor"};
+ if(!candidates.length)return {current,reason:"Kein Vergleichssnapshot ungefähr "+(weeks*7)+" Tage zuvor"};
  const before=candidates.reduce((a,b)=>Math.abs(a.t-target)<=Math.abs(b.t-target)?a:b);
- return {current,before,elapsedDays:(current.t-before.t)/DAY};
+ return {current,before,elapsedDays:(current.t-before.t)/DAY,weeks};
 }
 function numeric(x){return typeof x==="number"&&Number.isFinite(x)}
 function baseRate(rows,b){
@@ -128,10 +130,11 @@ function meetingChange(b,pair,now=Date.now()){
   previousAt:new Date(pair.before.t).toISOString()};
 }
 const ONE_DAY=DAY;
-function build(data,now=Date.now()){
+function build(data,now=Date.now(),weeks=1){
+ if(!WEEKS.includes(weeks))throw new Error("Unzulässiger Zeitraum");
  const grouped=makeSourceHistory(data),pairs={},rates={},meetings={};
  for(const b of BANKS){
-   pairs[b]=weekPair(grouped[b],now);
+   pairs[b]=weekPair(grouped[b],now,weeks);
    rates[b]=repricing(b,pairs[b]);
    meetings[b]=meetingChange(b,pairs[b],now);
  }
@@ -142,7 +145,7 @@ function build(data,now=Date.now()){
    const dovish=[...valid].reverse().find(x=>x.changes[m]<0)||null;
    return [m,{top:hawkish,bottom:dovish,coverage:valid.length}];
  }));
- return {grouped,pairs,rates,meetings,rankings,now};
+ return {grouped,pairs,rates,meetings,rankings,now,weeks};
 }
 function relative(pair,rates,month){
  const a=CURRENCIES_TO_BANK[pair.slice(0,3)],b=CURRENCIES_TO_BANK[pair.slice(3)];
@@ -150,5 +153,5 @@ function relative(pair,rates,month){
  return numeric(x)&&numeric(y)?x-y:null;
 }
 const CURRENCIES_TO_BANK=Object.fromEntries(Object.entries(CURRENCIES).map(([k,v])=>[v,k]));
-return {BANKS,MONTHS,CURRENCIES,DAY,addMonths,snapshotRows,makeSourceHistory,weekPair,curveAt,repricing,meetingChange,build,relative,sourceType};
+return {BANKS,MONTHS,WEEKS,CURRENCIES,DAY,addMonths,snapshotRows,makeSourceHistory,weekPair,curveAt,repricing,meetingChange,build,relative,sourceType};
 });
