@@ -24,5 +24,11 @@ class LocalServerTests(unittest.TestCase):
                     local_server.sync_once()
                 self.assertIn("Network unavailable", local_server.STATUS["last_error"])
                 self.assertIn("Network unavailable",(Path(temp)/"dashboard-sync.log").read_text())
+    def test_decode_failure_does_not_stop_future_updates(self):
+        with TemporaryDirectory() as temp:
+            with patch.object(local_server, "LOG", Path(temp)/"dashboard-sync.log"):
+                with patch.object(local_server.subprocess, "run", side_effect=UnicodeDecodeError("utf-8", b"\\xff",0,1,"invalid")):
+                    local_server.sync_once()
+                self.assertIn("UnicodeDecodeError",local_server.STATUS["last_error"])
 if __name__=="__main__":
     unittest.main()
