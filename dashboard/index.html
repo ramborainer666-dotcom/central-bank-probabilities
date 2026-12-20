@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de"><head><meta charset="UTF-8"><meta name="dashboard-release" content="2026-12-20-bank-deltas-1"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="de"><head><meta charset="UTF-8"><meta name="dashboard-release" content="2026-12-20-vertical-controls-fxsort-1"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Central Bank Probability Monitor</title>
 <style>
 :root{color-scheme:dark;--bg:#080d15;--panel:#0e1622;--edge:#233248;--muted:#91a2b9;--txt:#e6eff9;--hike:#24b47e;--hold:#a0aec0;--cut:#f07172}
@@ -157,6 +157,43 @@ main{max-width:1600px}
 .bank-delta-cell{display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid rgba(148,163,184,.12);border-radius:5px;padding:4px 1px;min-width:0}
 .bank-delta-cell small{font-size:9px;color:#d9e3f0;line-height:1.2}
 .bank-delta-cell strong{font-size:11px;line-height:1.4;font-variant-numeric:tabular-nums;white-space:nowrap;color:#fff}
+
+/* Vertical ranking/lookback controls anchored to the far left of the top analyses. */
+.top-analytics-grid{
+ grid-template-columns:112px minmax(0,1.3fr) minmax(0,1fr);
+ align-items:start;
+}
+.repricing-filter-rail{
+ grid-column:1;
+ grid-row:1;
+ align-self:start;
+ background:#0e1622;
+ border:1px solid var(--edge);
+ border-radius:12px;
+ padding:10px 8px;
+ display:flex;
+ flex-direction:column;
+ gap:13px;
+ min-width:0;
+}
+.repricing-filter-rail .filter-group{display:flex;flex-direction:column;gap:6px}
+.repricing-filter-rail .filter-group>strong{font-size:11px;color:var(--muted)}
+.repricing-filter-rail .filter-stack{display:flex;flex-direction:column;gap:5px}
+.repricing-filter-rail button.choice{width:100%;text-align:center;padding:7px 4px;font-size:12px}
+.top-analytics-grid>.repricing-panel{grid-column:2;grid-row:1}
+.top-analytics-grid>.path-panel{grid-column:3;grid-row:1}
+@media(max-width:1000px){
+ .top-analytics-grid{grid-template-columns:112px minmax(0,1fr)}
+ .repricing-filter-rail{grid-column:1;grid-row:1 / span 2}
+ .top-analytics-grid>.repricing-panel{grid-column:2;grid-row:1}
+ .top-analytics-grid>.path-panel{grid-column:2;grid-row:2}
+}
+@media(max-width:560px){
+ .top-analytics-grid{grid-template-columns:95px minmax(0,1fr);gap:8px}
+ .repricing-filter-rail{padding:8px 5px}
+ .top-analytics-grid>.repricing-panel{padding:10px 8px}
+}
+
 </style></head>
 <body>
 <header><h1>Central Bank Probability Monitor</h1><div id="status" class="muted">Lade Daten…</div></header>
@@ -168,11 +205,16 @@ main{max-width:1600px}
 </aside>
 <div class="analysis-area">
 <div class="top-analytics-grid">
-<section class="panel repricing-panel">
-<div class="repricing-controls"><h2>Central Bank Repricing · <span id="repricePeriodTitle">letzte 1 Woche</span></h2>
-<div class="buttons"><button class="choice" data-reprice-horizon="3">3M-Ranking</button><button class="choice selected" data-reprice-horizon="6">6M-Ranking</button><button class="choice" data-reprice-horizon="12">12M-Ranking</button></div></div>
-<div class="row"><strong class="repricing-caption">Vergangener Zeitraum:</strong>
-<div class="buttons" role="group" aria-label="Rückblick auswählen">
+<aside class="repricing-filter-rail" aria-label="Repricing Steuerung">
+<div class="filter-group"><strong>Ranking</strong>
+<div class="filter-stack" role="group" aria-label="Ranking-Zinshorizont">
+<button class="choice" data-reprice-horizon="3">3M</button>
+<button class="choice selected" data-reprice-horizon="6">6M</button>
+<button class="choice" data-reprice-horizon="9">9M</button>
+<button class="choice" data-reprice-horizon="12">12M</button>
+</div></div>
+<div class="filter-group"><strong>Rückblick</strong>
+<div class="filter-stack" role="group" aria-label="Rückblick auswählen">
 <button class="choice selected" data-period-weeks="1" aria-pressed="true">1 Woche</button>
 <button class="choice" data-period-weeks="2" aria-pressed="false">2 Wochen</button>
 <button class="choice" data-period-weeks="3" aria-pressed="false">3 Wochen</button>
@@ -180,6 +222,9 @@ main{max-width:1600px}
 <button class="choice" data-period-weeks="6" aria-pressed="false">6 Wochen</button>
 <button class="choice" data-period-weeks="8" aria-pressed="false">8 Wochen</button>
 </div></div>
+</aside>
+<section class="panel repricing-panel">
+<div class="repricing-controls"><h2>Central Bank Repricing · <span id="repricePeriodTitle">letzte 1 Woche</span></h2></div>
 <p class="repricing-caption">Veränderung des erwarteten Zinspfads in Basispunkten, jeweils zum identischen relativen Zukunftshorizont. Kein Vergleich unterschiedlicher Wahrscheinlichkeitsmodelle.</p>
 <div id="repricingSummary" class="repricing-summary"></div><div id="repricingHeatmap"></div>
 <p id="repricingCoverage" class="repricing-caption"></p></section>
