@@ -138,7 +138,9 @@ function build(data,now=Date.now()){
  const entries=Object.values(rates).filter(Boolean);
  const rankings=Object.fromEntries(MONTHS.map(m=>{
    const valid=entries.filter(x=>numeric(x.changes[m])).sort((a,b)=>b.changes[m]-a.changes[m]);
-   return [m,{top:valid[0]||null,bottom:valid.at(-1)||null,coverage:valid.length}];
+   const hawkish=valid.find(x=>x.changes[m]>0)||null;
+   const dovish=[...valid].reverse().find(x=>x.changes[m]<0)||null;
+   return [m,{top:hawkish,bottom:dovish,coverage:valid.length}];
  }));
  return {grouped,pairs,rates,meetings,rankings,now};
 }
