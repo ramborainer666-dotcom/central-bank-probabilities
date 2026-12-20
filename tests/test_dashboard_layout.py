@@ -1,0 +1,37 @@
+"""Static layout guardrails: the new navigation must remain functional."""
+from pathlib import Path
+import unittest
+
+HTML = Path(__file__).resolve().parents[1] / "dashboard" / "index.html"
+
+class DashboardLayoutTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.page = HTML.read_text(encoding="utf-8")
+        cls.body = cls.page.split("<main>", 1)[1].split("</main>", 1)[0]
+
+    def test_all_bank_cards_keep_their_container_and_behavior(self):
+        self.assertEqual(self.body.count('id="banks"'), 1)
+        self.assertIn("box.querySelectorAll('[data-bank]')", self.page)
+        self.assertIn("const r=rowsFor(b)[meeting]", self.page)
+
+    def test_removed_panels_do_not_return(self):
+        for needle in ('class="meeting-selector"', 'data-meeting="0"',
+                       'id="historyChart"', 'Historische Hike-Wahrscheinlichkeit'):
+            self.assertNotIn(needle, self.body)
+
+    def test_bank_strip_precedes_analysis(self):
+        self.assertLess(self.body.index('class="bank-sidebar"'),
+                        self.body.index('class="analysis-area"'))
+        self.assertIn('position:sticky;top:0', self.page)
+        self.assertIn('flex-direction:row;flex-wrap:nowrap', self.page)
+        self.assertIn('overflow-x:auto', self.page)
+
+    def test_repricing_and_comparison_controls_remain(self):
+        for needle in ('id="repricingHeatmap"', 'id="repricingSummary"',
+                       'id="weeklyCurve"', 'data-period-weeks="3"',
+                       'data-reprice-horizon="3"'):
+            self.assertIn(needle, self.body)
+
+if __name__ == "__main__":
+    unittest.main()
