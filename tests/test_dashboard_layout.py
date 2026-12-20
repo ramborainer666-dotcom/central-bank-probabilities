@@ -64,10 +64,10 @@ class DashboardLayoutTests(unittest.TestCase):
 
     def test_sticky_filters_span_entire_analysis_area(self):
         main=self.body
-        self.assertIn('<div class="analysis-area">\\n<aside class="repricing-filter-rail"',main)
+        self.assertIn('<div class="analysis-area">\n<aside class="repricing-filter-rail"',main)
         self.assertIn('<div class="analysis-content">',main)
         self.assertLess(main.index('class="repricing-filter-rail"'),main.index('class="analysis-content"'))
-        self.assertIn('.analysis-area>.repricing-filter-rail{\\n position:sticky;',self.page)
+        self.assertIn('.analysis-area>.repricing-filter-rail{\n position:sticky;',self.page)
         self.assertIn('top:calc(var(--bank-strip-height, 170px) + 10px)',self.page)
         self.assertIn('new ResizeObserver(sync).observe(strip)',self.page)
         self.assertIn('max-height:calc(100dvh - var(--bank-strip-height, 170px) - 20px)',self.page)
