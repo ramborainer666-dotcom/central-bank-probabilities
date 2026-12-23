@@ -2154,5 +2154,33 @@
     },
     "raw_sum_pct": 95.7,
     "source_url": "https://polymarket.com/event/bank-of-canada-decision-in-march-2027"
+  },
+  {
+    "bank": "BOC",
+    "meeting_date": "2027-01-27",
+    "source_type": "prediction_market",
+    "source": "Polymarket public Gamma API",
+    "retrieved_at": "2026-12-23T23:48:01.051310+00:00",
+    "probabilities_pct": {
+      "hike": 12.6,
+      "hold": 88.5,
+      "cut": 0.3
+    },
+    "raw_sum_pct": 101.4,
+    "source_url": "https://polymarket.com/event/bank-of-canada-decision-in-january-2027"
+  },
+  {
+    "bank": "BOC",
+    "meeting_date": "2027-03-03",
+    "source_type": "prediction_market",
+    "source": "Polymarket public Gamma API",
+    "retrieved_at": "2026-12-23T23:48:01.051310+00:00",
+    "probabilities_pct": {
+      "hike": 20.05,
+      "hold": 75.0,
+      "cut": 0.8
+    },
+    "raw_sum_pct": 95.85,
+    "source_url": "https://polymarket.com/event/bank-of-canada-decision-in-march-2027"
   }
 ]
