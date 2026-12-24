@@ -1,12 +1,12 @@
 {
-  "retrieved_at": "2026-12-23T19:17:15Z",
+  "retrieved_at": "2026-12-24T19:13:41Z",
   "records": [
     {
       "bank": "BOC",
       "rate_type": "overnight_benchmark",
       "rate_name": "CORRA",
-      "rate_pct": 2.77,
-      "as_of_date": "2026-12-22",
+      "rate_pct": 2.82,
+      "as_of_date": "2026-12-23",
       "source": "https://www.bankofcanada.ca/valet/observations/AVG.INTWO/json?recent=10"
     },
     {
