@@ -1,5 +1,5 @@
 {
-  "retrieved_at": "2026-12-25T14:09:11.625980+00:00",
+  "retrieved_at": "2026-12-25T23:29:29.671875+00:00",
   "records": [
     {
       "bank": "BOC",
@@ -8,18 +8,18 @@
       "source": "Polymarket public Gamma API",
       "source_url": "https://polymarket.com/event/bank-of-canada-decision-in-january-2027",
       "event_slug": "bank-of-canada-decision-in-january-2027",
-      "event_volume_usd": 55832.835891,
+      "event_volume_usd": 57582.772224,
       "probabilities_pct": {
-        "hike": 11.6,
-        "hold": 88.5,
-        "cut": 0.25
+        "hike": 12.1,
+        "hold": 89.0,
+        "cut": 0.15
       },
-      "raw_sum_pct": 100.35,
+      "raw_sum_pct": 101.25,
       "markets": [
         {
           "market_id": "6404206",
           "question": "Will the Bank of Canada decrease the target for the overnight rate by 50+ bps at the January interest rate announcement?",
-          "yes_price": 0.0015
+          "yes_price": 0.0005
         },
         {
           "market_id": "6404207",
@@ -29,12 +29,12 @@
         {
           "market_id": "6404208",
           "question": "Will the Bank of Canada make no change to the target for the overnight rate at the January interest rate announcement?",
-          "yes_price": 0.885
+          "yes_price": 0.89
         },
         {
           "market_id": "6404209",
           "question": "Will the Bank of Canada increase the target for the overnight rate by 25 bps at the January interest rate announcement?",
-          "yes_price": 0.115
+          "yes_price": 0.12
         },
         {
           "market_id": "6404210",
@@ -51,28 +51,28 @@
       "source": "Polymarket public Gamma API",
       "source_url": "https://polymarket.com/event/bank-of-canada-decision-in-march-2027",
       "event_slug": "bank-of-canada-decision-in-march-2027",
-      "event_volume_usd": 55323.825825,
+      "event_volume_usd": 55333.830825,
       "probabilities_pct": {
-        "hike": 21.25,
-        "hold": 76.5,
-        "cut": 2.7
+        "hike": 21.55,
+        "hold": 75.5,
+        "cut": 3.35
       },
-      "raw_sum_pct": 100.45,
+      "raw_sum_pct": 100.4,
       "markets": [
         {
           "market_id": "6404257",
           "question": "Will the Bank of Canada decrease the target for the overnight rate by 50+ bps at the March interest rate announcement?",
-          "yes_price": 0.0155
+          "yes_price": 0.023
         },
         {
           "market_id": "6404258",
           "question": "Will the Bank of Canada decrease the target for the overnight rate by 25 bps at the March interest rate announcement?",
-          "yes_price": 0.0115
+          "yes_price": 0.0105
         },
         {
           "market_id": "6404259",
           "question": "Will the Bank of Canada make no change to the target for the overnight rate at the March interest rate announcement?",
-          "yes_price": 0.765
+          "yes_price": 0.755
         },
         {
           "market_id": "6404260",
@@ -82,7 +82,7 @@
         {
           "market_id": "6404261",
           "question": "Will the Bank of Canada increase the target for the overnight rate by 50+ bps at the March interest rate announcement?",
-          "yes_price": 0.0125
+          "yes_price": 0.0155
         }
       ],
       "method_note": "YES share prices are prediction-market prices, not CORRA/OIS-implied probabilities. May include spreads and illiquidity."
