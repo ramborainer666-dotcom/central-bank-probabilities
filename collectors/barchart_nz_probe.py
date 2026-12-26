@@ -19,7 +19,7 @@ def inspect_page(body: str, status: int) -> dict:
         or "javascript is disabled" in text
         or "captcha" in text
         or "access denied" in text
-        or status in (401, 403, 429)
+        or status in (202, 401, 403, 429)
     )
     return {
         "http_status": status,
@@ -29,7 +29,7 @@ def inspect_page(body: str, status: int) -> dict:
         ),
         "usable_structured_settlement_quote": False,
         "reason": (
-            "Anti-bot/JavaScript/access restriction"
+            "Anti-bot/JavaScript/challenge or access restriction"
             if blocked else
             "No verified structured EOD settlement price and trade date exposed"
         ),
@@ -52,7 +52,7 @@ def check(symbol: str) -> dict:
         return {"symbol": symbol, "url": url, "accessible": False,
                 "reason": f"{type(error).__name__}: {str(error)[:160]}"}
     return {"symbol": symbol, "url": url,
-            "accessible": 200 <= status < 300,
+            "accessible": status == 200 and not inspect_page(body, status)["blocked_or_js_required"] and inspect_page(body, status)["recognizable_nz_bill_page"],
             **inspect_page(body, status)}
 
 
