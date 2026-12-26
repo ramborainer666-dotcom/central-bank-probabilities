@@ -1,6 +1,10 @@
 name: Collect official RBNZ wholesale money-market rates (B2)
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - collectors/rbnz_b2.py
+      - .github/workflows/rbnz-b2.yml
   schedule:
     - cron: '15 6 * * 1-5'
 
