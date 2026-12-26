@@ -99,6 +99,14 @@ def acquire():
 def main():
     report=acquire()
     DATA.parent.mkdir(parents=True,exist_ok=True)
+    if DATA.exists():
+        try:
+            old=json.loads(DATA.read_text(encoding="utf-8"))
+            if old.get("asof")==report["asof"] and old.get("rates")==report["rates"]:
+                print("RBNZ B2 unchanged as of "+report["asof"]+"; no commit")
+                return
+        except (ValueError,OSError):
+            pass
     DATA.write_text(json.dumps(report,indent=2,ensure_ascii=False)+"\n",encoding="utf-8")
     print(json.dumps({"asof":report["asof"],"previous_asof":report["previous_asof"],
                       "rates":report["rates"],"weekly_change_bp":report["weekly_change_bp"]},ensure_ascii=False))
