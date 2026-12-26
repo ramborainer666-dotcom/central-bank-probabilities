@@ -1,0 +1,22 @@
+name: Probe Barchart NZ Futures access
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - collectors/barchart_nz_probe.py
+      - .github/workflows/barchart-nz-probe.yml
+
+permissions:
+  contents: read
+
+jobs:
+  availability-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check four Barchart NZ bank-bill contract pages (no access bypass)
+        run: python -m collectors.barchart_nz_probe
