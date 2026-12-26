@@ -33,6 +33,28 @@ def probe():
                 ns={"x":"http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
                 vals=["".join(n.itertext()) for n in root.findall("x:si",ns)]
                 summary["matching_headers"]=[s[:160] for s in vals if any(k in s.lower() for k in ("bank bill","overnight","official cash","swap","30 day","60 day","90 day","90-day"))][:35]
+            ns={"m":"http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
+            strings=[]
+            if "xl/sharedStrings.xml" in files:
+                shared=ET.fromstring(z.read("xl/sharedStrings.xml"))
+                strings=["".join(n.itertext()) for n in shared.findall("m:si",ns)]
+            for sheet_path in summary["sheets_xml"]:
+                doc=ET.fromstring(z.read(sheet_path))
+                rows=doc.findall(".//m:sheetData/m:row",ns)
+                sample=[]
+                for rr in rows[:15]+rows[-3:]:
+                    cells=[]
+                    for c in rr.findall("m:c",ns)[:24]:
+                        v=c.find("m:v",ns)
+                        inline=c.find("m:is",ns)
+                        value=v.text if v is not None else ("".join(inline.itertext()) if inline is not None else "")
+                        if c.get("t")=="s" and value is not None and value.isdigit():
+                            ix=int(value)
+                            value=strings[ix] if ix<len(strings) else value
+                        if value is not None and value!="":
+                            cells.append([c.get("r"),str(value)[:85]])
+                    if cells:sample.append(cells)
+                summary.setdefault("sheet_samples",{})[sheet_path]=sample
     print(json.dumps(summary,ensure_ascii=False,indent=2))
 if __name__=="__main__":
     probe()
