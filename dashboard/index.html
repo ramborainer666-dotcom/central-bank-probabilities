@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de"><head><meta charset="UTF-8"><meta name="dashboard-release" content="2026-12-20-fixed-horizon-repricing-1"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="de"><head><meta charset="UTF-8"><meta name="dashboard-release" content="2026-12-26-rbnz-b2-official-1"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Central Bank Probability Monitor</title>
 <style>
 :root{color-scheme:dark;--bg:#080d15;--panel:#0e1622;--edge:#233248;--muted:#91a2b9;--txt:#e6eff9;--hike:#24b47e;--hold:#a0aec0;--cut:#f07172}
@@ -275,6 +275,11 @@ main{max-width:1600px}
 <div class="row"><p class="repricing-caption">Δ Erwartung Basiswährung minus Δ Erwartung Kurswährung (bp).</p>
 <div class="buttons"><button class="choice" data-fx-horizon="3">3M</button><button class="choice selected" data-fx-horizon="6">6M</button><button class="choice" data-fx-horizon="12">12M</button></div></div>
 <div id="repricingFX"></div></section>
+<section class="panel" aria-label="RBNZ offizielle Geldmarktzinsen">
+<div class="row"><h2>RBNZ · Offizielle Geldmarktzinsen (B2)</h2><small id="rbnzB2AsOf">Daten werden geladen</small></div>
+<div id="rbnzB2Rates" class="repricing-summary"><p class="muted">Lade offizielle RBNZ-B2-Daten …</p></div>
+<p class="repricing-caption">OCR und 30-/60-/90-Tage-Bank-Bill-Zinsen, Tagesendwerte. Δ 1 Woche in Basispunkten. <strong>Keine Meeting-Wahrscheinlichkeiten und kein OCR-Repricing:</strong> Bank-Bill-Zinsen enthalten auch Kredit- und Liquiditätsprämien. <a href="https://www.rbnz.govt.nz/statistics/series/exchange-and-interest-rates/wholesale-interest-rates" target="_blank" rel="noopener noreferrer">Quelle: RBNZ B2</a>.</p>
+</section>
 <section class="panel"><h2>Eigene Futures-Berechnung · getrennte Modellwerte</h2><div id="modeldata" class="muted"><p>Noch keine autorisierten Futureskurse eingespeist.</p></div><p><small>Diese Werte sind modellierte Wahrscheinlichkeiten (Hold vs. genau ein 25-bp-Hike/Cut). Sie werden nicht mit den Wahrscheinlichkeiten von centralbank.watch vermischt.</small></p></section>
 <section class="panel"><h2>Transparenz der Datenquellen</h2><div id="sourceInfo" class="muted"></div></section>
 </div></div></div>
@@ -493,6 +498,31 @@ Promise.all([fetch('../data/latest.json',{cache:'no-store'}).then(r=>{if(!r.ok)t
   document.addEventListener("visibilitychange",()=>{
     if(document.visibilityState==="visible")check();
   });
+})();
+</script>
+<script>
+/* Official RBNZ B2 data: kept SEPARATE from meeting probability repricing. */
+(async function(){
+ const target=document.querySelector("#rbnzB2Rates");
+ const date=document.querySelector("#rbnzB2AsOf");
+ if(!target||!date)return;
+ const escape=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const specs=[["ocr_pct","OCR"],["bank_bill_30d_pct","30 Tage"],["bank_bill_60d_pct","60 Tage"],["bank_bill_90d_pct","90 Tage"]];
+ try{
+  const response=await fetch("../data/rbnz_b2_latest.json",{cache:"no-store"});
+  if(!response.ok)throw Error("HTTP "+response.status);
+  const doc=await response.json();
+  if(doc.bank!=="RBNZ"||doc.type!=="official_b2_wholesale_rates_not_ocr_expectations")throw Error("Unbekanntes Datenformat");
+  date.textContent="Stand: "+escape(doc.asof)+(doc.previous_asof?" · Vergleich: "+escape(doc.previous_asof):"");
+  target.innerHTML=specs.map(([k,label])=>{
+   const rate=doc.rates?.[k],delta=doc.weekly_change_bp?.[k];
+   const valid=typeof rate==="number"&&Number.isFinite(rate);
+   const change=typeof delta==="number"&&Number.isFinite(delta);
+   const text=change?(delta>0?"+":"")+delta.toFixed(1).replace(".",",")+" bp":"–";
+   return '<div class="repricing-stat"><div class="repricing-caption">'+label+'</div><strong>'+
+     (valid?rate.toFixed(2).replace(".",",")+" %":"–")+'</strong><div class="repricing-caption">Δ 1 Woche: '+text+'</div></div>';
+  }).join("");
+ }catch(e){date.textContent="Nicht verfügbar";target.textContent="Offizielle RBNZ-B2-Daten konnten nicht geladen werden: "+e.message;}
 })();
 </script>
 </body></html>
