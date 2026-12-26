@@ -78,6 +78,13 @@ class DashboardLayoutTests(unittest.TestCase):
         self.assertNotIn('bank-history-title',self.page)
         self.assertNotIn('<div class="small">\'+esc(source)',self.page)
 
+    def test_rbnz_b2_independent_official_rates_panel(self):
+        self.assertIn('id="rbnzB2Rates"',self.body)
+        self.assertIn('id="rbnzB2AsOf"',self.body)
+        self.assertIn('rbnz_b2_latest.json',self.page)
+        self.assertIn('Keine Meeting-Wahrscheinlichkeiten und kein OCR-Repricing',self.page)
+        self.assertIn('2026-12-26-rbnz-b2-official-1',self.page)
+
     def test_historical_probability_bar_replaces_delta_heatmap(self):
         self.assertIn('function historicalProbabilityBar(b,meetingDate)',self.page)
         self.assertIn('historicalProbabilityBar(b,r.meeting_date)',self.page)
