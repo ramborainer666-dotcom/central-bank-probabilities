@@ -19,7 +19,7 @@ NS="{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
 TARGET={"B":"ocr_pct","F":"bank_bill_30d_pct","G":"bank_bill_60d_pct","H":"bank_bill_90d_pct"}
 
 def parse_xlsx(binary):
-    if not binary.startswith(b"PK\\x03\\x04"):
+    if not binary.startswith(b"PK\x03\x04"):
         raise ValueError("No valid XLSX data")
     with zipfile.ZipFile(io.BytesIO(binary)) as archive:
         raw=archive.read("xl/worksheets/sheet1.xml")
@@ -99,7 +99,7 @@ def acquire():
 def main():
     report=acquire()
     DATA.parent.mkdir(parents=True,exist_ok=True)
-    DATA.write_text(json.dumps(report,indent=2,ensure_ascii=False)+"\\n",encoding="utf-8")
+    DATA.write_text(json.dumps(report,indent=2,ensure_ascii=False)+"\n",encoding="utf-8")
     print(json.dumps({"asof":report["asof"],"previous_asof":report["previous_asof"],
                       "rates":report["rates"],"weekly_change_bp":report["weekly_change_bp"]},ensure_ascii=False))
 
