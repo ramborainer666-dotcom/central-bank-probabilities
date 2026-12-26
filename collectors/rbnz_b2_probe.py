@@ -42,9 +42,9 @@ def probe():
                 doc=ET.fromstring(z.read(sheet_path))
                 rows=doc.findall(".//m:sheetData/m:row",ns)
                 sample=[]
-                for rr in rows[:15]+rows[-3:]:
+                for rr in rows[:2]+rows[-4:]:
                     cells=[]
-                    for c in rr.findall("m:c",ns)[:24]:
+                    for c in rr.findall("m:c",ns)[:9]:
                         v=c.find("m:v",ns)
                         inline=c.find("m:is",ns)
                         value=v.text if v is not None else ("".join(inline.itertext()) if inline is not None else "")
