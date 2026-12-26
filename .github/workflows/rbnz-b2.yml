@@ -1,0 +1,33 @@
+name: Collect official RBNZ wholesale money-market rates (B2)
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '15 6 * * 1-5'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: rbnz-b2-rates
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Fetch and validate official RBNZ B2 rates
+        run: python -m collectors.rbnz_b2
+      - name: Store RBNZ B2 observation only if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/rbnz_b2_latest.json
+          if ! git diff --cached --quiet; then
+            git commit -m "data: update official RBNZ B2 rates"
+            git push
+          fi
