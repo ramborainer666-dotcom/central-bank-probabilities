@@ -1,0 +1,22 @@
+{
+  "bank": "RBNZ",
+  "type": "official_b2_wholesale_rates_not_ocr_expectations",
+  "source": "Reserve Bank of New Zealand, B2 daily close",
+  "url": "https://www.rbnz.govt.nz/-/media/project/sites/rbnz/files/statistics/series/b/b2/hb2-daily-close.xlsx",
+  "retrieved_at": "2026-12-26T19:00:30.713717+00:00",
+  "asof": "2026-12-23",
+  "previous_asof": "2026-12-16",
+  "rates": {
+    "ocr_pct": 3.0,
+    "bank_bill_30d_pct": 3.19,
+    "bank_bill_60d_pct": 3.25,
+    "bank_bill_90d_pct": 3.31
+  },
+  "weekly_change_bp": {
+    "ocr_pct": 0.0,
+    "bank_bill_30d_pct": 2.0,
+    "bank_bill_60d_pct": 1.0,
+    "bank_bill_90d_pct": -1.0
+  },
+  "note": "90-day bank bill yields incorporate credit and liquidity premiums; not OCR meeting pricing."
+}
