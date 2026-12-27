@@ -23,6 +23,7 @@ REQUIRED = {
     "dashboard/repricing-ui.js", "data/latest.json", "data/history.json",
 }
 ALLOWED_SUFFIXES = {".html", ".js", ".css", ".json", ".svg", ".png", ".ico"}
+PRESERVE = {"data/futures_quotes.json", "data/settings.json"}
 RELEASE_PATTERN = re.compile(r'<meta\s+name=["\']dashboard-release["\']\s+content=["\']([^"\']+)["\']', re.I)
 
 
@@ -62,7 +63,7 @@ def _validate_zip(blob: bytes) -> dict[str, bytes]:
             relative = "/".join(parts[1:])
             if not (relative.startswith("dashboard/") or relative.startswith("data/")):
                 continue
-            if Path(relative).suffix.lower() not in ALLOWED_SUFFIXES:
+            if relative in PRESERVE or Path(relative).suffix.lower() not in ALLOWED_SUFFIXES:
                 continue
             if relative in selected:
                 raise UpdateError("Doppelte Dateinamen im ZIP-Archiv.")
@@ -95,6 +96,20 @@ def install_update(blob: bytes, root: Path) -> dict:
     selected = _validate_zip(blob)
     root = Path(root).resolve()
     release = RELEASE_PATTERN.search(selected["dashboard/index.html"].decode("utf-8")).group(1)
+    old_html = (root / "dashboard" / "index.html")
+    if old_html.is_file():
+        try:
+            old_match = RELEASE_PATTERN.search(old_html.read_text(encoding="utf-8"))
+            if old_match:
+                installed = old_match.group(1)
+                if installed == release:
+                    raise UpdateError("Diese Dashboard-Version ist bereits installiert.")
+                old_day = re.match(r"^\d{4}-\d{2}-\d{2}", installed)
+                new_day = re.match(r"^\d{4}-\d{2}-\d{2}", release)
+                if old_day and new_day and new_day.group() < old_day.group():
+                    raise UpdateError("Das ZIP enthält eine ältere Dashboard-Version.")
+        except UnicodeError as exc:
+            raise UpdateError("Vorhandene Dashboard-Version ist beschädigt.") from exc
     # Restrict updates to existing installation; no arbitrary new paths.
     if not (root / "dashboard" / "index.html").is_file():
         raise UpdateError("Keine bestehende Dashboard-Installation gefunden.")
