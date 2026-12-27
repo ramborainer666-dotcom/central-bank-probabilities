@@ -70,7 +70,32 @@ class Handler(SimpleHTTPRequestHandler):
             }
             self._json(200, response)
             return
+        if path == "/":
+            self.send_response(302)
+            self.send_header("Location", "/dashboard/index.html")
+            self.end_headers()
+            return
+        if not self._public_asset(path):
+            self._json(404, {"error": "Datei nicht freigegeben."})
+            return
         super().do_GET()
+
+    @staticmethod
+    def _public_asset(path):
+        # Never expose .git, local server code, logs, settings or directories.
+        if not (path.startswith("/dashboard/") or path.startswith("/data/")):
+            return False
+        if path.endswith("/") or any(part.startswith(".") for part in path.split("/")[1:]):
+            return False
+        if ".." in path.split("/") or "\\\\" in path:
+            return False
+        return Path(path).suffix.lower() in (".html", ".js", ".css", ".json", ".svg", ".png", ".ico")
+
+    def do_HEAD(self):
+        if not self._local_host() or not self._public_asset(urlsplit(self.path).path):
+            self.send_error(404)
+            return
+        super().do_HEAD()
 
     def do_POST(self):
         if not self._local_host():
