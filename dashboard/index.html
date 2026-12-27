@@ -235,12 +235,13 @@ main{max-width:1600px}
 <div class="row"><h1>Central Bank Probability Monitor</h1>
 <div class="row" style="gap:8px">
 <button type="button" class="choice" id="refreshLocalData" title="Aktuelle lokal vorhandene Daten neu laden">Daten neu laden</button>
-<button type="button" class="choice" id="installDashboardUpdate" title="Manuell heruntergeladenes GitHub-ZIP installieren">Dashboard aktualisieren</button>
+<a href="https://github.com/ramborainer666-dotcom/central-bank-probabilities/archive/refs/heads/main.zip" target="_blank" rel="noopener noreferrer" title="Originales Release-ZIP aus dem privaten GitHub-Repository laden" style="font-size:12px">Update-ZIP holen</a>
+<button type="button" class="choice" id="installDashboardUpdate" title="Heruntergeladenes GitHub-ZIP überprüfen und installieren">Dashboard aktualisieren</button>
 <input type="file" id="dashboardUpdateFile" accept=".zip,application/zip" hidden aria-label="GitHub-Update-ZIP auswählen">
 </div></div>
 <div id="status" class="muted">Lade Daten…</div>
 <div id="appUpdateStatus" role="status" aria-live="polite" style="font-size:12px;color:var(--muted);padding-top:4px">
-Software-Updates nur per Button. Kein Git auf diesem PC erforderlich.
+Keine automatischen Software-Updates. Für neue Cloud-Daten: Update-ZIP holen und installieren.
 </div></header>
 <main>
 <div class="workspace">
@@ -513,7 +514,6 @@ const button=document.getElementById("installDashboardUpdate");
 const fileInput=document.getElementById("dashboardUpdateFile");
 const status=document.getElementById("appUpdateStatus");
 const dataButton=document.getElementById("refreshLocalData");
-const repoZip="https://github.com/ramborainer666-dotcom/central-bank-probabilities/archive/refs/heads/main.zip";
 function message(text,error=false){
  status.textContent=text;
  status.style.color=error?"#ee8e91":"var(--muted)";
