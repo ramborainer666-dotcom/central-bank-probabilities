@@ -1,145 +1,120 @@
-"""Local, background-capable Central Bank Dashboard server.
+"""Local-only Central Bank Dashboard server, without Git or background software sync.
 
-Standard-library only. Bind to 127.0.0.1 (never the public network).
-Refresh the GitHub checkout every 90 seconds via git pull --ff-only, retaining
-local files if the network is unavailable or Git reports a conflict.
+Code updates are initiated explicitly from the UI using a trusted GitHub ZIP.
+The updater replaces only static dashboard/data assets, never Python programs.
 """
 from __future__ import annotations
 
 import json
-import os
-import shutil
-import subprocess
-import sys
+import secrets
 import threading
-import time
 from datetime import datetime, timezone
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.parse import urlsplit
+
+from app_update import MAX_ARCHIVE_BYTES, UpdateError, install_update
 
 ROOT = Path(__file__).resolve().parent
 HOST = "127.0.0.1"
 PORT = 8766
-SYNC_SECONDS = 90
-LOG = ROOT / "dashboard-sync.log"
-STATUS_LOCK = threading.Lock()
-STATUS = {"last_check_utc": None, "last_success_utc": None, "last_error": None, "server_started_utc": None, "sync_interval_seconds": SYNC_SECONDS, "checkout_commit": None}
+UPDATE_TOKEN = secrets.token_urlsafe(32)
+UPDATE_LOCK = threading.Lock()
+STARTED = datetime.now(timezone.utc).isoformat(timespec="seconds")
+UPDATE_STATE = {"last_install_utc": None, "last_error": None, "installed_release": None}
 
 
-def utc_now() -> str:
-    return datetime.now(timezone.utc).isoformat(timespec="seconds")
-
-
-def _record_result(error: str | None) -> None:
-    with STATUS_LOCK:
-        STATUS["last_check_utc"] = utc_now()
-        if error is None:
-            STATUS["last_success_utc"] = STATUS["last_check_utc"]
-            STATUS["last_error"] = None
-        else:
-            STATUS["last_error"] = error[-500:]
-    if error:
-        # Logging failure must not stop scheduled future checks.
-        try:
-            with LOG.open("a", encoding="utf-8") as handle:
-                handle.write(f"{utc_now()} | {error[-500:]}\n")
-        except Exception:
-            pass
-
-
-def find_git() -> str | None:
-    """Find Git even when Windows autostart omits Git from PATH."""
-    candidate = shutil.which("git.exe" if sys.platform == "win32" else "git")
-    if candidate:
-        return candidate
-    if sys.platform != "win32":
-        return None
-    roots = [
-        os.environ.get("ProgramFiles", r"C:\\Program Files"),
-        os.environ.get("ProgramFiles(x86)", r"C:\\Program Files (x86)"),
-    ]
-    user = os.environ.get("LOCALAPPDATA")
-    guesses = [Path(p) / "Git" / "cmd" / "git.exe" for p in roots if p]
-    if user:
-        guesses.extend((
-            Path(user) / "Programs" / "Git" / "cmd" / "git.exe",
-            Path(user) / "Git" / "cmd" / "git.exe",
-        ))
-    for p in guesses:
-        if p.is_file():
-            return str(p)
-    return None
-
-
-def sync_once() -> None:
-    """Update quietly and report every failure, including encoding problems."""
-    kwargs = {"cwd": str(ROOT), "capture_output": True, "text": True,
-              "encoding": "utf-8", "errors": "replace", "timeout": 55}
-    if sys.platform == "win32":
-        kwargs["creationflags"] = subprocess.CREATE_NO_WINDOW
-    git = find_git()
-    if not git:
-        _record_result("Git executable not found: check Windows Git installation and PATH (including hidden autostart environment)")
-        return
+def _release() -> str | None:
     try:
-        result = subprocess.run([git, "pull", "--ff-only", "--no-rebase"], **kwargs)
-        error = None if result.returncode == 0 else (
-            result.stderr or result.stdout or "Git returned a nonzero exit code").strip()
-    except Exception as exc:
-        error = f"{type(exc).__name__}: {exc}"
-    if error is None:
-        try:
-            revision = subprocess.run([git, "rev-parse", "--short=12", "HEAD"], **kwargs)
-            if revision.returncode == 0:
-                with STATUS_LOCK:
-                    STATUS["checkout_commit"] = revision.stdout.strip()
-        except Exception:
-            pass
-    _record_result(error)
+        from app_update import RELEASE_PATTERN
+        m = RELEASE_PATTERN.search((ROOT / "dashboard" / "index.html").read_text(encoding="utf-8"))
+        return m.group(1) if m else None
+    except OSError:
+        return None
 
-
-def updater() -> None:
-    while True:
-        try:
-            sync_once()
-        except BaseException as exc:
-            _record_result(f"Unexpected sync worker error: {type(exc).__name__}: {exc}")
-        time.sleep(SYNC_SECONDS)
 
 class Handler(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(ROOT), **kwargs)
 
     def end_headers(self):
-        # Never let the browser keep old dashboard assets after a Git pull.
-        # Bank-history JSON changes frequently; those must also be fresh.
         self.send_header("Cache-Control", "no-store, max-age=0")
-        self.send_header("Pragma", "no-cache")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("X-Frame-Options", "DENY")
         super().end_headers()
 
-    def do_GET(self) -> None:
-        if self.path.split("?", 1)[0] == "/api/local-sync":
-            with STATUS_LOCK:
-                data = json.dumps(dict(STATUS)).encode("utf-8")
-            self.send_response(200)
-            self.send_header("Content-Type", "application/json; charset=utf-8")
-            self.send_header("Cache-Control", "no-store")
-            self.send_header("Content-Length", str(len(data)))
-            self.end_headers()
-            self.wfile.write(data)
+    def _json(self, code, payload):
+        data = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+
+    def _local_host(self):
+        return self.headers.get("Host", "") in (f"{HOST}:{PORT}", f"localhost:{PORT}")
+
+    def do_GET(self):
+        if not self._local_host():
+            self._json(403, {"error": "Nur lokale Anfragen sind erlaubt."})
+            return
+        path = urlsplit(self.path).path
+        if path in ("/api/app-status", "/api/local-sync"):
+            # local-sync is kept solely as a compatibility diagnostic endpoint.
+            response = {
+                "mode": "manual_updates_only", "git_required": False,
+                "automatic_software_updates": False, "server_started_utc": STARTED,
+                "release": _release(), "last_install_utc": UPDATE_STATE["last_install_utc"],
+                "last_error": UPDATE_STATE["last_error"],
+                "update_token": UPDATE_TOKEN if path == "/api/app-status" else None,
+            }
+            self._json(200, response)
             return
         super().do_GET()
 
+    def do_POST(self):
+        if not self._local_host():
+            self._json(403, {"error": "Nur lokale Anfragen sind erlaubt."})
+            return
+        if urlsplit(self.path).path != "/api/install-update":
+            self._json(404, {"error": "Unbekannte Aktion."})
+            return
+        if self.headers.get("Origin") not in (f"http://{HOST}:{PORT}", f"http://localhost:{PORT}"):
+            self._json(403, {"error": "Ungültige Herkunft."})
+            return
+        if not secrets.compare_digest(self.headers.get("X-Update-Token", ""), UPDATE_TOKEN):
+            self._json(403, {"error": "Ungültige Update-Freigabe."})
+            return
+        if self.headers.get("Content-Type", "").split(";", 1)[0].strip() != "application/zip":
+            self._json(415, {"error": "Nur ZIP-Dateien sind zulässig."})
+            return
+        try:
+            length = int(self.headers.get("Content-Length", "0"))
+        except ValueError:
+            length = 0
+        if not 0 < length <= MAX_ARCHIVE_BYTES:
+            self._json(413, {"error": "Update-Paket fehlt oder ist zu groß."})
+            return
+        if not UPDATE_LOCK.acquire(blocking=False):
+            self._json(409, {"error": "Update läuft bereits."})
+            return
+        try:
+            package = self.rfile.read(length)
+            outcome = install_update(package, ROOT)
+            UPDATE_STATE["last_install_utc"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
+            UPDATE_STATE["installed_release"] = outcome["release"]
+            UPDATE_STATE["last_error"] = None
+            self._json(200, outcome)
+        except (UpdateError, OSError, ValueError) as exc:
+            UPDATE_STATE["last_error"] = str(exc)
+            self._json(400, {"error": str(exc)})
+        finally:
+            UPDATE_LOCK.release()
+
     def log_message(self, fmt, *args):
-        # No terminal is visible when launched through the VBS shortcut.
+        # Do not log request headers, tokens or local paths.
         pass
 
 
 if __name__ == "__main__":
-    STATUS["server_started_utc"] = utc_now()
-    threading.Thread(target=updater, daemon=True, name="github-sync").start()
-    try:
-        ThreadingHTTPServer((HOST, PORT), Handler).serve_forever(poll_interval=0.5)
-    except OSError as exc:
-        _record_result(f"Cannot bind {HOST}:{PORT}: {exc}")
-        raise
+    ThreadingHTTPServer((HOST, PORT), Handler).serve_forever(poll_interval=0.5)
