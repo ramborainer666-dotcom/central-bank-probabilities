@@ -1,66 +1,101 @@
-"""Tests for safe unattended local Git synchronization (no network)."""
+"""Regression tests for the explicit offline ZIP updater and local server."""
+import io
+import json
+import tempfile
 import unittest
+import zipfile
 from pathlib import Path
-from tempfile import TemporaryDirectory
-from types import SimpleNamespace
 from unittest.mock import patch
 
+import app_update
 import local_server
 
 
-class LocalServerTests(unittest.TestCase):
-    def test_server_cache_policy_and_refresh_interval(self):
-        self.assertLessEqual(local_server.SYNC_SECONDS, 120)
-        from unittest.mock import MagicMock
-        handler = object.__new__(local_server.Handler)
-        handler.send_header = MagicMock()
-        handler.flush_headers = MagicMock()
-        # Test via parent end_headers to avoid an open HTTP connection.
-        with patch("http.server.SimpleHTTPRequestHandler.end_headers"):
-            handler.end_headers()
-        handler.send_header.assert_any_call("Cache-Control", "no-store, max-age=0")
+def package(changes=None, prefix="central-bank-probabilities-main"):
+    files = {
+        "dashboard/index.html": '<meta name="dashboard-release" content="new-release">',
+        "dashboard/repricing.js": "const foo=1;",
+        "dashboard/repricing-ui.js": "const bar=1;",
+        "data/latest.json": '{"records":[]}',
+        "data/history.json": "[]",
+    }
+    files.update(changes or {})
+    out = io.BytesIO()
+    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
+        for path, content in files.items():
+            z.writestr(prefix + "/" + path, content)
+    return out.getvalue()
 
-    def test_successful_git_sync(self):
-        with patch.object(local_server, "find_git", return_value="git"):
-            with patch.object(local_server.subprocess, "run", return_value=SimpleNamespace(returncode=0,stdout="Already up to date.",stderr="")) as run:
-                local_server.sync_once()
-        commands=[c.args[0] for c in run.call_args_list]
-        self.assertIn(["git", "pull", "--ff-only", "--no-rebase"], commands)
-        self.assertIn(["git", "rev-parse", "--short=12", "HEAD"], commands)
-        self.assertIsNone(local_server.STATUS["last_error"])
-        self.assertIsNotNone(local_server.STATUS["last_success_utc"])
 
-    def test_find_git_without_path_in_windows_startup(self):
-        with TemporaryDirectory() as temp:
-            path=Path(temp)/"Git"/"cmd"/"git.exe"
-            path.parent.mkdir(parents=True)
-            path.touch()
-            with patch.object(local_server.sys, "platform", "win32"):
-                with patch.object(local_server.shutil, "which", return_value=None):
-                    with patch.dict(local_server.os.environ, {"ProgramFiles":temp}, clear=True):
-                        self.assertEqual(local_server.find_git(), str(path))
+class ManualUpdates(unittest.TestCase):
+    def test_application_does_not_depend_on_git_or_background_sync(self):
+        self.assertFalse(hasattr(local_server, "sync_once"))
+        self.assertFalse(hasattr(local_server, "updater"))
+        self.assertFalse(hasattr(local_server, "SYNC_SECONDS"))
+        self.assertEqual(local_server.HOST, "127.0.0.1")
 
-    def test_unavailable_git_is_reported_without_spawning(self):
-        with patch.object(local_server, "find_git", return_value=None):
-            with patch.object(local_server.subprocess, "run") as run:
-                local_server.sync_once()
-        run.assert_not_called()
-        self.assertIn("Git executable not found", local_server.STATUS["last_error"])
+    def test_installs_static_files_and_preserves_service_and_settings(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            (root/"dashboard").mkdir()
+            (root/"dashboard"/"index.html").write_text("old")
+            (root/"local_server.py").write_text("old server")
+            (root/"settings.json").write_text('{"local":true}')
+            result=app_update.install_update(package(),root)
+            self.assertEqual(result["status"],"installed")
+            self.assertEqual(result["release"],"new-release")
+            self.assertIn("new-release",(root/"dashboard"/"index.html").read_text())
+            self.assertEqual((root/"local_server.py").read_text(),"old server")
+            self.assertEqual((root/"settings.json").read_text(),'{"local":true}')
 
-    def test_failed_git_sync_retains_checkout_and_logs(self):
-        with TemporaryDirectory() as temp:
-            with patch.object(local_server, "LOG", Path(temp)/"dashboard-sync.log"):
-                with patch.object(local_server, "find_git", return_value="git"):
-                    with patch.object(local_server.subprocess, "run", return_value=SimpleNamespace(returncode=1,stdout="",stderr="Network unavailable")):
-                        local_server.sync_once()
-                self.assertIn("Network unavailable", local_server.STATUS["last_error"])
-                self.assertIn("Network unavailable",(Path(temp)/"dashboard-sync.log").read_text())
-    def test_decode_failure_does_not_stop_future_updates(self):
-        with TemporaryDirectory() as temp:
-            with patch.object(local_server, "LOG", Path(temp)/"dashboard-sync.log"):
-                with patch.object(local_server, "find_git", return_value="git"):
-                    with patch.object(local_server.subprocess, "run", side_effect=UnicodeDecodeError("utf-8", b"\\xff",0,1,"invalid")):
-                        local_server.sync_once()
-                self.assertIn("UnicodeDecodeError",local_server.STATUS["last_error"])
+    def test_rejects_missing_required_asset_before_writing(self):
+        blob=io.BytesIO()
+        with zipfile.ZipFile(blob,"w") as z:
+            z.writestr("central-bank-probabilities-main/dashboard/index.html",
+                       '<meta name="dashboard-release" content="new">')
+        with self.assertRaisesRegex(app_update.UpdateError,"Unvollständiges"):
+            app_update._validate_zip(blob.getvalue())
+
+    def test_rejects_directory_escape_and_executables(self):
+        with self.assertRaisesRegex(app_update.UpdateError,"Unsicherer"):
+            app_update._validate_zip(package({
+                "../dashboard/pwned.js":"let x=1;"
+            }))
+        values=app_update._validate_zip(package({
+            "local_server.py":"danger",
+            "dashboard/attack.exe":"danger",
+            ".github/workflows/evil.yml":"danger"
+        }))
+        self.assertNotIn("local_server.py",values)
+        self.assertNotIn("dashboard/attack.exe",values)
+        self.assertNotIn(".github/workflows/evil.yml",values)
+
+    def test_rejects_invalid_json_and_wrong_archive(self):
+        with self.assertRaisesRegex(app_update.UpdateError,"Ungültige JSON"):
+            app_update._validate_zip(package({"data/latest.json":"{broken"}))
+        with self.assertRaisesRegex(app_update.UpdateError,"originale GitHub"):
+            app_update._validate_zip(package(prefix="unknown"))
+
+    def test_rejects_oversized_upload(self):
+        with patch.object(app_update,"MAX_ARCHIVE_BYTES",10):
+            with self.assertRaisesRegex(app_update.UpdateError,"zu groß"):
+                app_update._validate_zip(package())
+
+    def test_does_not_modify_existing_installation_on_invalid_archive(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            (root/"dashboard").mkdir()
+            path=root/"dashboard"/"index.html"
+            path.write_text("unchanged")
+            with self.assertRaises(app_update.UpdateError):
+                app_update.install_update(b"invalid zip",root)
+            self.assertEqual(path.read_text(),"unchanged")
+
+    def test_update_endpoint_no_git_status(self):
+        self.assertEqual(local_server.PORT,8766)
+        self.assertGreater(len(local_server.UPDATE_TOKEN),30)
+        self.assertIsNone(local_server.UPDATE_STATE["last_install_utc"])
+
+
 if __name__=="__main__":
     unittest.main()
