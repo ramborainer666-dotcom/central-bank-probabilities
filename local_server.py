@@ -7,6 +7,8 @@ local files if the network is unavailable or Git reports a conflict.
 from __future__ import annotations
 
 import json
+import os
+import shutil
 import subprocess
 import sys
 import threading
@@ -45,21 +47,49 @@ def _record_result(error: str | None) -> None:
             pass
 
 
+def find_git() -> str | None:
+    """Find Git even when Windows autostart omits Git from PATH."""
+    candidate = shutil.which("git.exe" if sys.platform == "win32" else "git")
+    if candidate:
+        return candidate
+    if sys.platform != "win32":
+        return None
+    roots = [
+        os.environ.get("ProgramFiles", r"C:\\Program Files"),
+        os.environ.get("ProgramFiles(x86)", r"C:\\Program Files (x86)"),
+    ]
+    user = os.environ.get("LOCALAPPDATA")
+    guesses = [Path(p) / "Git" / "cmd" / "git.exe" for p in roots if p]
+    if user:
+        guesses.extend((
+            Path(user) / "Programs" / "Git" / "cmd" / "git.exe",
+            Path(user) / "Git" / "cmd" / "git.exe",
+        ))
+    for p in guesses:
+        if p.is_file():
+            return str(p)
+    return None
+
+
 def sync_once() -> None:
     """Update quietly and report every failure, including encoding problems."""
     kwargs = {"cwd": str(ROOT), "capture_output": True, "text": True,
               "encoding": "utf-8", "errors": "replace", "timeout": 55}
     if sys.platform == "win32":
         kwargs["creationflags"] = subprocess.CREATE_NO_WINDOW
+    git = find_git()
+    if not git:
+        _record_result("Git executable not found: check Windows Git installation and PATH (including hidden autostart environment)")
+        return
     try:
-        result = subprocess.run(["git", "pull", "--ff-only", "--no-rebase"], **kwargs)
+        result = subprocess.run([git, "pull", "--ff-only", "--no-rebase"], **kwargs)
         error = None if result.returncode == 0 else (
             result.stderr or result.stdout or "Git returned a nonzero exit code").strip()
     except Exception as exc:
         error = f"{type(exc).__name__}: {exc}"
     if error is None:
         try:
-            revision = subprocess.run(["git", "rev-parse", "--short=12", "HEAD"], **kwargs)
+            revision = subprocess.run([git, "rev-parse", "--short=12", "HEAD"], **kwargs)
             if revision.returncode == 0:
                 with STATUS_LOCK:
                     STATUS["checkout_commit"] = revision.stdout.strip()
