@@ -70,7 +70,10 @@ def _validate_zip(blob: bytes) -> dict[str, bytes]:
             total += member.file_size
             if total > MAX_EXTRACTED_BYTES:
                 raise UpdateError("Entpackte Dateien überschreiten Größenlimit.")
-            data = archive.read(member)
+            try:
+                data = archive.read(member)
+            except (zipfile.BadZipFile, RuntimeError, EOFError) as exc:
+                raise UpdateError("Beschädigter ZIP-Inhalt: " + relative) from exc
             if len(data) != member.file_size:
                 raise UpdateError("Beschädigte Datei im ZIP-Archiv.")
             if relative.endswith(".json"):
