@@ -21,7 +21,8 @@ class LocalServerTests(unittest.TestCase):
         handler.send_header.assert_any_call("Cache-Control", "no-store, max-age=0")
 
     def test_successful_git_sync(self):
-        with patch.object(local_server.subprocess, "run", return_value=SimpleNamespace(returncode=0,stdout="Already up to date.",stderr="")) as run:
+        with patch.object(local_server, "find_git", return_value="git"):
+            with patch.object(local_server.subprocess, "run", return_value=SimpleNamespace(returncode=0,stdout="Already up to date.",stderr="")) as run:
             local_server.sync_once()
         commands=[c.args[0] for c in run.call_args_list]
         self.assertIn(["git", "pull", "--ff-only", "--no-rebase"], commands)
@@ -29,18 +30,37 @@ class LocalServerTests(unittest.TestCase):
         self.assertIsNone(local_server.STATUS["last_error"])
         self.assertIsNotNone(local_server.STATUS["last_success_utc"])
 
+    def test_find_git_without_path_in_windows_startup(self):
+        with TemporaryDirectory() as temp:
+            path=Path(temp)/"Git"/"cmd"/"git.exe"
+            path.parent.mkdir(parents=True)
+            path.touch()
+            with patch.object(local_server.sys, "platform", "win32"):
+                with patch.object(local_server.shutil, "which", return_value=None):
+                    with patch.dict(local_server.os.environ, {"ProgramFiles":temp}, clear=True):
+                        self.assertEqual(local_server.find_git(), str(path))
+
+    def test_unavailable_git_is_reported_without_spawning(self):
+        with patch.object(local_server, "find_git", return_value=None):
+            with patch.object(local_server.subprocess, "run") as run:
+                local_server.sync_once()
+        run.assert_not_called()
+        self.assertIn("Git executable not found", local_server.STATUS["last_error"])
+
     def test_failed_git_sync_retains_checkout_and_logs(self):
         with TemporaryDirectory() as temp:
             with patch.object(local_server, "LOG", Path(temp)/"dashboard-sync.log"):
-                with patch.object(local_server.subprocess, "run", return_value=SimpleNamespace(returncode=1,stdout="",stderr="Network unavailable")):
-                    local_server.sync_once()
+                with patch.object(local_server, "find_git", return_value="git"):
+                    with patch.object(local_server.subprocess, "run", return_value=SimpleNamespace(returncode=1,stdout="",stderr="Network unavailable")):
+                        local_server.sync_once()
                 self.assertIn("Network unavailable", local_server.STATUS["last_error"])
                 self.assertIn("Network unavailable",(Path(temp)/"dashboard-sync.log").read_text())
     def test_decode_failure_does_not_stop_future_updates(self):
         with TemporaryDirectory() as temp:
             with patch.object(local_server, "LOG", Path(temp)/"dashboard-sync.log"):
-                with patch.object(local_server.subprocess, "run", side_effect=UnicodeDecodeError("utf-8", b"\\xff",0,1,"invalid")):
-                    local_server.sync_once()
+                with patch.object(local_server, "find_git", return_value="git"):
+                    with patch.object(local_server.subprocess, "run", side_effect=UnicodeDecodeError("utf-8", b"\\xff",0,1,"invalid")):
+                        local_server.sync_once()
                 self.assertIn("UnicodeDecodeError",local_server.STATUS["last_error"])
 if __name__=="__main__":
     unittest.main()
