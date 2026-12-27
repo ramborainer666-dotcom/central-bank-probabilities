@@ -27,11 +27,13 @@ class DashboardLayoutTests(unittest.TestCase):
         self.assertIn('flex-direction:row;flex-wrap:nowrap', self.page)
         self.assertIn('overflow-x:auto', self.page)
 
-    def test_dashboard_updates_without_user_refresh_after_install(self):
-        self.assertIn('name="dashboard-release"', self.page)
-        self.assertIn('window.setInterval(check,30000)', self.page)
-        self.assertIn('cache:"no-store"', self.page)
-        self.assertIn('window.location.replace(', self.page)
+    def test_dashboard_updates_only_after_explicit_user_click(self):
+        self.assertIn('id="installDashboardUpdate"',self.page)
+        self.assertIn('id="dashboardUpdateFile"',self.page)
+        self.assertIn('id="refreshLocalData"',self.page)
+        self.assertIn('/api/install-update',self.page)
+        self.assertNotIn('window.setInterval(check,30000)',self.page)
+        self.assertNotIn('window.location.replace(',self.page)
 
     def test_top_analysis_panels_are_side_by_side(self):
         main = self.body
