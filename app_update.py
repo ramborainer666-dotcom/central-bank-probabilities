@@ -55,8 +55,10 @@ def _validate_zip(blob: bytes) -> dict[str, bytes]:
             if stat.S_IFMT(member.external_attr >> 16) == stat.S_IFLNK:
                 raise UpdateError("Symbolische Links sind nicht erlaubt.")
             # GitHub's "Download ZIP" uses one repository-name prefix.
-            if len(parts) < 3 or not parts[0].startswith("central-bank-probabilities-"):
+            if len(parts) < 2 or not parts[0].startswith("central-bank-probabilities-"):
                 raise UpdateError("Bitte das originale GitHub-Repository-ZIP auswählen.")
+            if len(parts) == 2:
+                continue  # root-level README, server, and settings are never installed
             relative = "/".join(parts[1:])
             if not (relative.startswith("dashboard/") or relative.startswith("data/")):
                 continue
