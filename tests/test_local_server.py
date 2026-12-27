@@ -23,7 +23,7 @@ class LocalServerTests(unittest.TestCase):
     def test_successful_git_sync(self):
         with patch.object(local_server, "find_git", return_value="git"):
             with patch.object(local_server.subprocess, "run", return_value=SimpleNamespace(returncode=0,stdout="Already up to date.",stderr="")) as run:
-            local_server.sync_once()
+                local_server.sync_once()
         commands=[c.args[0] for c in run.call_args_list]
         self.assertIn(["git", "pull", "--ff-only", "--no-rebase"], commands)
         self.assertIn(["git", "rev-parse", "--short=12", "HEAD"], commands)
