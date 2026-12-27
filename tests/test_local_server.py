@@ -1,10 +1,13 @@
 """Regression tests for the explicit offline ZIP updater and local server."""
 import io
 import json
+import http.client
+import threading
 import tempfile
 import unittest
 import zipfile
 from pathlib import Path
+from http.server import ThreadingHTTPServer
 from unittest.mock import patch
 
 import app_update
@@ -90,6 +93,46 @@ class ManualUpdates(unittest.TestCase):
             with self.assertRaises(app_update.UpdateError):
                 app_update.install_update(b"invalid zip",root)
             self.assertEqual(path.read_text(),"unchanged")
+
+    def test_real_http_rejects_repo_internals_and_unauthorized_writes(self):
+        server=ThreadingHTTPServer(("127.0.0.1",0),local_server.Handler)
+        t=threading.Thread(target=server.serve_forever,daemon=True)
+        t.start()
+        def request(method,path,body=None,headers=None):
+            conn=http.client.HTTPConnection("127.0.0.1",server.server_port,timeout=4)
+            conn.request(method,path,body,headers={"Host":"127.0.0.1:8766",**(headers or {})})
+            resp=conn.getresponse()
+            result=(resp.status,resp.read())
+            conn.close()
+            return result
+        try:
+            status,data=request("GET","/api/app-status")
+            self.assertEqual(status,200)
+            state=json.loads(data)
+            self.assertEqual(state["mode"],"manual_updates_only")
+            self.assertFalse(state["git_required"])
+            self.assertGreater(len(state["update_token"]),30)
+            for path in ("/.git/config","/local_server.py","/README.md",
+                         "/dashboard/","/data/","/.env"):
+                code,_=request("GET",path)
+                self.assertEqual(code,404,path)
+            status,_=request("GET","/dashboard/index.html")
+            self.assertEqual(status,200)
+            bad_origin={"Origin":"http://evil.example","Content-Type":"application/zip",
+                        "X-Update-Token":state["update_token"]}
+            self.assertEqual(request("POST","/api/install-update",b"xxx",bad_origin)[0],403)
+            bad_token={"Origin":"http://127.0.0.1:8766","Content-Type":"application/zip",
+                       "X-Update-Token":"wrong"}
+            self.assertEqual(request("POST","/api/install-update",b"xxx",bad_token)[0],403)
+            good_headers={"Origin":"http://127.0.0.1:8766","Content-Type":"application/zip",
+                          "X-Update-Token":state["update_token"]}
+            code,data=request("POST","/api/install-update",b"bad zip",good_headers)
+            self.assertEqual(code,400)
+            self.assertIn("ZIP",json.loads(data)["error"])
+        finally:
+            server.shutdown()
+            server.server_close()
+            t.join(timeout=3)
 
     def test_update_endpoint_no_git_status(self):
         self.assertEqual(local_server.PORT,8766)
