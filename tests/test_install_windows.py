@@ -25,6 +25,7 @@ class MigrationTests(unittest.TestCase):
             count, backups=install_windows.install(source,target)
             self.assertGreaterEqual(count,7)
             self.assertEqual((target/"local_server.py").read_text(),"new content")
+            self.assertTrue((target/"Dashboard starten.cmd").is_file())
             self.assertEqual((backups/"local_server.py").read_text(),"old server")
             self.assertEqual((target/"data"/"futures_quotes.json").read_text(),'{"local":"mine"}')
 
@@ -36,3 +37,4 @@ class MigrationTests(unittest.TestCase):
 
 if __name__=="__main__":
     unittest.main()
+

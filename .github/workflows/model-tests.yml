@@ -7,6 +7,8 @@ on:
       - 'tests/**'
       - 'dashboard/**'
       - 'local_server.py'
+      - 'app_update.py'
+      - 'install_windows.py'
       - '.github/workflows/model-tests.yml'
   workflow_dispatch:
 
@@ -52,3 +54,4 @@ jobs:
           assert d['status']=='no_valid_quotes'
           print("No fabricated probabilities from placeholder quotes")
           PY
+

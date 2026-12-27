@@ -21,7 +21,9 @@ Das Dashboard besitzt oben rechts:
 
 - **Daten neu laden**: liest bereits vorhandene lokale JSON-Dateien erneut ein. Lädt ausdrücklich keine neuen Cloud-Daten herunter.
 - **Update-ZIP holen**: öffnet den authentifizierten GitHub-Download (privates Repository, ggf. anmelden).
-- **Dashboard aktualisieren**: die heruntergeladene ZIP-Datei auswählen. Der lokale Server prüft Herkunftsformat, ZIP-Inhalt, Release-Version, erforderliche Dateien und JSON-Syntax; neue UI-/JSON-Dateien werden mit Wiederherstellungsmöglichkeit übernommen.
+- **Dashboard aktualisieren**: die heruntergeladene ZIP-Datei auswählen. Der lokale Server prüft Herkunftsformat, ZIP-Inhalt, Release-Version, erforderliche Dateien und JSON-Syntax; nur geänderte Dateien werden mit Wiederherstellungsmöglichkeit übernommen. Auch bei unveränderter Softwareversion können neue Daten installiert werden; ein identisches Paket meldet „Bereits aktuell“ und ältere Daten oder unvollständige Historien werden abgewiesen.
+
+**Korrektur vom 27.12.2026:** Wer bereits die erste manuelle Architektur installiert hat, lädt einmal das neue ZIP herunter und führt den Installationsassistenten plus Neustart aus, damit auch das korrigierte Python-Datenmodul übernommen wird. Danach genügt wieder der Update-Button.
 
 Es gibt **kein stilles `git pull`**, keine periodischen Code-Downloads und keine Git-Zugangsdaten auf dem Kunden-PC. Der Installer verarbeitet nur `dashboard/` und `data/`, nicht die laufenden Python-Programmdateien. Ein späteres Backend-Update erfolgt bewusst erneut über den Installationsassistenten plus Neustart.
 
@@ -50,3 +52,4 @@ Der Server verwendet nur die Python-Standardbibliothek und bindet sich ausschlie
 ## Verkaufsfähigkeit
 
 Die Anwendung ist eine **technisch getestete Beta, keine fertig auslieferbare Kundensoftware**. Vor einem Verkauf fehlen u. a. signierter Windows-Installer mit eigener Laufzeitumgebung, kryptografisch signierte Updates, getestetes vollständiges Backend-Rollback, Windows-/Antivirus-End-to-End-Tests, Support-/Logging-Prozesse und die Klärung der Weiterverteilungsrechte für verwendete Marktdaten. Siehe [ARCHITECTURE.md](ARCHITECTURE.md).
+

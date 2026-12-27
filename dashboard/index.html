@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de"><head><meta charset="UTF-8"><meta name="dashboard-release" content="2026-12-27-manual-update-architecture-1"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="de"><head><meta charset="UTF-8"><meta name="dashboard-release" content="2026-12-27-manual-update-architecture-2"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Central Bank Probability Monitor</title>
 <style>
 :root{color-scheme:dark;--bg:#080d15;--panel:#0e1622;--edge:#233248;--muted:#91a2b9;--txt:#e6eff9;--hike:#24b47e;--hold:#a0aec0;--cut:#f07172}
@@ -541,8 +541,8 @@ fileInput.addEventListener("change",async()=>{
   });
   const result=await response.json();
   if(!response.ok)throw Error(result.error||"Update fehlgeschlagen.");
-  message("Version "+result.release+" installiert. Dashboard wird neu geladen.");
-  window.location.reload();
+  message(result.detail||"Update erfolgreich.");
+  if(result.status!=="up_to_date")window.location.reload();
  }catch(e){message("Update fehlgeschlagen: "+e.message,true);}
  finally{button.disabled=false;}
 });

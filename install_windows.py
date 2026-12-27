@@ -16,11 +16,12 @@ import subprocess
 import sys
 import time
 from pathlib import Path
+from app_update import _validate_fresh_data
 
 TARGET = Path(os.environ.get("CB_DASHBOARD_HOME", r"C:\Trading\central-bank-probabilities"))
 SOURCE = Path(__file__).resolve().parent
 REQUIRED = (
-    "app_update.py", "local_server.py", "dashboard/index.html",
+    "app_update.py", "local_server.py", "Dashboard starten.cmd", "dashboard/index.html",
     "dashboard/repricing.js", "dashboard/repricing-ui.js",
     "data/latest.json", "data/history.json",
 )
@@ -30,7 +31,7 @@ PRESERVE = {"data/futures_quotes.json", "data/settings.json"}
 
 def available_files(source: Path) -> dict[str, Path]:
     files = {}
-    for rel in ("app_update.py", "local_server.py"):
+    for rel in ("app_update.py", "local_server.py", "Dashboard starten.cmd"):
         files[rel] = source / rel
     for folder in ("dashboard", "data"):
         for path in (source / folder).rglob("*"):
@@ -51,6 +52,10 @@ def available_files(source: Path) -> dict[str, Path]:
 def install(source: Path, target: Path) -> tuple[int, Path]:
     import tempfile
     files = available_files(source)
+    # Refuse stale data before copying any file.
+    for rel, path in files.items():
+        if rel.startswith("data/"):
+            _validate_fresh_data(rel, path.read_bytes(), target / rel)
     target.mkdir(parents=True, exist_ok=True)
     backup_dir = target / "_backup_before_manual_migration" / time.strftime("%Y%m%d-%H%M%S")
     changes = []
@@ -127,6 +132,7 @@ def main() -> int:
         print("\nWICHTIG: Windows einmal neu starten. Der ALTE Hintergrundserver")
         print("läuft bis dahin weiter, kann aber keine Updates installieren.")
         print("Nach Neustart: http://127.0.0.1:8766/dashboard/index.html")
+        print("Ohne Autostart: Dashboard starten.cmd im Installationsordner öffnen.")
         print("Updates danach ausschließlich über den Button.")
         return 0
     except Exception as exc:
@@ -136,3 +142,4 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+

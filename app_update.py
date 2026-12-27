@@ -14,6 +14,7 @@ import stat
 import tempfile
 import zipfile
 from pathlib import Path, PurePosixPath
+from datetime import datetime, timezone
 
 MAX_ARCHIVE_BYTES = 60 * 1024 * 1024
 MAX_EXTRACTED_BYTES = 180 * 1024 * 1024
@@ -94,28 +95,118 @@ def _validate_zip(blob: bytes) -> dict[str, bytes]:
     return selected
 
 
+def _date(value):
+    if not isinstance(value, str) or not value:
+        return None
+    try:
+        dt = datetime.fromisoformat(value.replace("Z", "+00:00"))
+        return dt.replace(tzinfo=timezone.utc) if dt.tzinfo is None else dt.astimezone(timezone.utc)
+    except ValueError:
+        return None
+
+
+def _freshness(relative: str, data):
+    """Use each feed's own market/reference timestamp, not ZIP creation time."""
+    if not isinstance(data, dict):
+        return {}
+    result = {}
+    def add(key, *values):
+        value = next((dt for value in values if (dt := _date(value)) is not None), None)
+        if value is not None:
+            result[key] = max(result.get(key, value), value)
+    if relative == "data/rbnz_b2_latest.json":
+        add("B2", data.get("asof"), data.get("retrieved_at"))
+    elif relative == "data/rba_external_model_latest.json":
+        add("RBA", data.get("source_asof_utc"), data.get("retrieved_at"))
+        if data.get("records"):
+            add("RBA:records", data.get("source_asof_utc"), data.get("retrieved_at"))
+    else:
+        add("file", data.get("retrieved_at"))
+        for row in data.get("records", []):
+            if not isinstance(row, dict):
+                continue
+            key = row.get("bank")
+            if not isinstance(key, str):
+                continue
+            if row.get("rate_name"):
+                key += ":" + row["rate_name"]
+            add(key, row.get("as_of_date"), row.get("source_asof_utc"),
+                row.get("retrieved_at"), data.get("retrieved_at"))
+    return result
+
+
+def _history_keys(data):
+    if not isinstance(data, list):
+        return set()
+    return {(r.get("bank"), r.get("meeting_date"), r.get("source"),
+             r.get("retrieved_at"))
+            for r in data if isinstance(r, dict) and r.get("retrieved_at")}
+
+
+def _validate_fresh_data(relative: str, content: bytes, destination: Path):
+    # Explicit migration and regular data refresh both protect local data.
+    if not relative.startswith("data/") or not relative.endswith(".json") or not destination.is_file():
+        return
+    try:
+        old = json.loads(destination.read_bytes())
+        new = json.loads(content)
+    except (ValueError, UnicodeError) as exc:
+        raise UpdateError("Vorhandene oder eingehende Daten beschädigt: " + relative) from exc
+    if relative.endswith("_latest.json") or relative == "data/latest.json":
+        before, after = _freshness(relative, old), _freshness(relative, new)
+        for key, dt in before.items():
+            if key not in after or after[key] < dt:
+                raise UpdateError("Ältere oder fehlende Daten (" + key + "): " + relative)
+        if isinstance(old, dict) and old.get("records") and isinstance(new, dict) and not new.get("records"):
+            raise UpdateError("Vorhandene Daten würden gelöscht: " + relative)
+    if relative.endswith("history.json"):
+        if not _history_keys(old).issubset(_history_keys(new)):
+            raise UpdateError("Das ZIP enthält eine unvollständige Historie: " + relative)
+
+
 def install_update(blob: bytes, root: Path) -> dict:
     """Stage/validate before writing; restore every prior file if any write fails."""
     selected = _validate_zip(blob)
     root = Path(root).resolve()
     release = RELEASE_PATTERN.search(selected["dashboard/index.html"].decode("utf-8")).group(1)
     old_html = (root / "dashboard" / "index.html")
+    same_release = False
     if old_html.is_file():
         try:
             old_match = RELEASE_PATTERN.search(old_html.read_text(encoding="utf-8"))
             if old_match:
                 installed = old_match.group(1)
-                if installed == release:
-                    raise UpdateError("Diese Dashboard-Version ist bereits installiert.")
+                same_release = installed == release
                 old_day = re.match(r"^\d{4}-\d{2}-\d{2}", installed)
                 new_day = re.match(r"^\d{4}-\d{2}-\d{2}", release)
-                if old_day and new_day and new_day.group() < old_day.group():
+                old_seq = re.fullmatch(r"(.+)-(\d+)", installed)
+                new_seq = re.fullmatch(r"(.+)-(\d+)", release)
+                downgrade = old_day and new_day and new_day.group() < old_day.group()
+                downgrade = downgrade or (old_seq and new_seq and old_seq.group(1) == new_seq.group(1)
+                                          and int(new_seq.group(2)) < int(old_seq.group(2)))
+                if downgrade:
                     raise UpdateError("Das ZIP enthält eine ältere Dashboard-Version.")
         except UnicodeError as exc:
             raise UpdateError("Vorhandene Dashboard-Version ist beschädigt.") from exc
     # Restrict updates to existing installation; no arbitrary new paths.
     if not (root / "dashboard" / "index.html").is_file():
         raise UpdateError("Keine bestehende Dashboard-Installation gefunden.")
+    changed = {}
+    for relative, content in selected.items():
+        dest = root / relative
+        if dest.is_symlink() or not dest.resolve().is_relative_to(root):
+            raise UpdateError("Unsicherer Installationspfad.")
+        if same_release and relative.startswith("dashboard/") and dest.exists():
+            # A data refresh is not a software update. Allow missing assets to be repaired.
+            continue
+        if dest.is_file() and dest.read_bytes() == content:
+            continue
+        _validate_fresh_data(relative, content, dest)
+        changed[relative] = content
+    selected = changed
+    if not selected:
+        return {"status": "up_to_date", "release": release, "files": 0,
+                "restart_required": False, "detail": "Bereits aktuell. Keine Dateien verändert."}
     with tempfile.TemporaryDirectory(prefix="cb-update-") as workdir:
         work = Path(workdir)
         staging = work / "new"
@@ -146,4 +237,5 @@ def install_update(blob: bytes, root: Path) -> dict:
                     shutil.copy2(old, dest)
             raise UpdateError("Installation fehlgeschlagen; vorhandene Dateien wiederhergestellt.") from exc
     return {"status": "installed", "release": release, "files": len(selected),
-            "restart_required": False, "detail": "Dashboard-Dateien aktualisiert. Seite neu laden."}
+            "restart_required": False, "detail": "Daten aktualisiert. Seite neu laden." if same_release else "Dashboard-Dateien aktualisiert. Seite neu laden."}
+
