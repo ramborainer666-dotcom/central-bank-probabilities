@@ -118,6 +118,12 @@ def main() -> int:
         if answer in ("j", "ja"):
             schedule_start(TARGET)
             print("Autostart über Windows-Aufgabenplanung eingerichtet.")
+            startup = Path(os.environ.get("APPDATA", "")) / "Microsoft" / "Windows" / "Start Menu" / "Programs" / "Startup" / "Central Bank Dashboard.lnk"
+            if startup.is_file():
+                remove = input("Alte VBS-Autostart-Verknüpfung entfernen? [j/N] ").strip().lower()
+                if remove in ("j", "ja"):
+                    startup.unlink()
+                    print("Alte Verknüpfung entfernt.")
         print("\nWICHTIG: Windows einmal neu starten. Der ALTE Hintergrundserver")
         print("läuft bis dahin weiter, kann aber keine Updates installieren.")
         print("Nach Neustart: http://127.0.0.1:8766/dashboard/index.html")
