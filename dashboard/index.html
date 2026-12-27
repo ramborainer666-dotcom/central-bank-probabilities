@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de"><head><meta charset="UTF-8"><meta name="dashboard-release" content="2026-12-26-rbnz-b2-official-1"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="de"><head><meta charset="UTF-8"><meta name="dashboard-release" content="2026-12-27-manual-update-architecture-1"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Central Bank Probability Monitor</title>
 <style>
 :root{color-scheme:dark;--bg:#080d15;--panel:#0e1622;--edge:#233248;--muted:#91a2b9;--txt:#e6eff9;--hike:#24b47e;--hold:#a0aec0;--cut:#f07172}
@@ -231,7 +231,17 @@ main{max-width:1600px}
 
 </style></head>
 <body>
-<header><h1>Central Bank Probability Monitor</h1><div id="status" class="muted">Lade Daten…</div></header>
+<header>
+<div class="row"><h1>Central Bank Probability Monitor</h1>
+<div class="row" style="gap:8px">
+<button type="button" class="choice" id="refreshLocalData" title="Aktuelle lokal vorhandene Daten neu laden">Daten neu laden</button>
+<button type="button" class="choice" id="installDashboardUpdate" title="Manuell heruntergeladenes GitHub-ZIP installieren">Dashboard aktualisieren</button>
+<input type="file" id="dashboardUpdateFile" accept=".zip,application/zip" hidden aria-label="GitHub-Update-ZIP auswählen">
+</div></div>
+<div id="status" class="muted">Lade Daten…</div>
+<div id="appUpdateStatus" role="status" aria-live="polite" style="font-size:12px;color:var(--muted);padding-top:4px">
+Software-Updates nur per Button. Kein Git auf diesem PC erforderlich.
+</div></header>
 <main>
 <div class="workspace">
 <aside class="bank-sidebar" aria-label="Zentralbanken">
@@ -469,37 +479,7 @@ Promise.all([fetch('../data/latest.json',{cache:'no-store'}).then(r=>{if(!r.ok)t
 </script>
 <script src="repricing-ui.js?v=20261220-fixed-horizon-repricing-1"></script>
 
-<script>
-/* Reload the currently open dashboard when a newer GitHub-synced UI is present.
-   A running page from before this feature cannot update itself; once loaded,
-   future changes are automatic and browser caching is bypassed. */
-(function(){
-  "use strict";
-  const tag=document.querySelector('meta[name="dashboard-release"]');
-  const current=tag&&tag.getAttribute("content");
-  if(!current)return;
-  let busy=false;
-  async function check(){
-    if(busy||document.visibilityState==="hidden")return;
-    busy=true;
-    try{
-      const path=window.location.pathname;
-      const response=await fetch(path+"?_check="+Date.now(),{cache:"no-store"});
-      if(!response.ok)return;
-      const body=await response.text();
-      const found=body.match(/<meta\s+name=["']dashboard-release["']\s+content=["']([^"']+)["']/i);
-      if(found&&found[1]!==current){
-        window.location.replace(path+"?version="+encodeURIComponent(found[1]));
-      }
-    }catch(error){ /* Stay usable during local network/server interruption. */ }
-    finally{busy=false}
-  }
-  window.setInterval(check,30000);
-  document.addEventListener("visibilitychange",()=>{
-    if(document.visibilityState==="visible")check();
-  });
-})();
-</script>
+
 <script>
 /* Official RBNZ B2 data: kept SEPARATE from meeting probability repricing. */
 (async function(){
@@ -523,6 +503,49 @@ Promise.all([fetch('../data/latest.json',{cache:'no-store'}).then(r=>{if(!r.ok)t
      (valid?rate.toFixed(2).replace(".",",")+" %":"–")+'</strong><div class="repricing-caption">Δ 1 Woche: '+text+'</div></div>';
   }).join("");
  }catch(e){date.textContent="Nicht verfügbar";target.textContent="Offizielle RBNZ-B2-Daten konnten nicht geladen werden: "+e.message;}
+})();
+</script>
+<script>
+/* Explicit, local-only updates. No background Git pull, no remote code execution. */
+(function(){
+"use strict";
+const button=document.getElementById("installDashboardUpdate");
+const fileInput=document.getElementById("dashboardUpdateFile");
+const status=document.getElementById("appUpdateStatus");
+const dataButton=document.getElementById("refreshLocalData");
+const repoZip="https://github.com/ramborainer666-dotcom/central-bank-probabilities/archive/refs/heads/main.zip";
+function message(text,error=false){
+ status.textContent=text;
+ status.style.color=error?"#ee8e91":"var(--muted)";
+}
+if(dataButton)dataButton.addEventListener("click",()=>window.location.reload());
+button.addEventListener("click",()=>{
+ const agreed=window.confirm("Ein Update benötigt das originale ZIP des GitHub-Projekts. Falls du es noch nicht hast: Lade es über die GitHub-Projektseite als 'Download ZIP' herunter. Nur Pakete aus einer vertrauenswürdigen Quelle installieren.\n\nJetzt ein vorhandenes ZIP auswählen?");
+ if(agreed){fileInput.value="";fileInput.click();}
+});
+fileInput.addEventListener("change",async()=>{
+ const file=fileInput.files&&fileInput.files[0];
+ if(!file)return;
+ if(!file.name.toLowerCase().endsWith(".zip")||file.size>60*1024*1024){
+  message("Bitte ein GitHub-ZIP mit maximal 60 MB auswählen.",true);return;
+ }
+ button.disabled=true;message("Paket wird lokal überprüft und installiert …");
+ try{
+  const res=await fetch("/api/app-status",{cache:"no-store"});
+  if(!res.ok)throw Error("Der lokale Server unterstützt den neuen Update-Modus noch nicht. Einmalige Migration erforderlich.");
+  const state=await res.json();
+  if(!state.update_token)throw Error("Alte Serverversion aktiv. Einmalige Migration erforderlich.");
+  const response=await fetch("/api/install-update",{
+   method:"POST",headers:{"Content-Type":"application/zip","X-Update-Token":state.update_token},
+   body:file
+  });
+  const result=await response.json();
+  if(!response.ok)throw Error(result.error||"Update fehlgeschlagen.");
+  message("Version "+result.release+" installiert. Dashboard wird neu geladen.");
+  window.location.reload();
+ }catch(e){message("Update fehlgeschlagen: "+e.message,true);}
+ finally{button.disabled=false;}
+});
 })();
 </script>
 </body></html>
