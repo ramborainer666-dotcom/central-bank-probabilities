@@ -85,7 +85,7 @@ class DashboardLayoutTests(unittest.TestCase):
         self.assertIn('id="rbnzB2AsOf"',self.body)
         self.assertIn('rbnz_b2_latest.json',self.page)
         self.assertIn('Keine Meeting-Wahrscheinlichkeiten und kein OCR-Repricing',self.page)
-        self.assertIn('2026-12-26-rbnz-b2-official-1',self.page)
+        self.assertIn('2026-12-27-manual-update-architecture-1',self.page)
 
     def test_historical_probability_bar_replaces_delta_heatmap(self):
         self.assertIn('function historicalProbabilityBar(b,meetingDate)',self.page)
