@@ -1,5 +1,5 @@
 {
-  "retrieved_at": "2026-12-29T02:32:33.571376+00:00",
+  "retrieved_at": "2026-12-29T15:18:12.735831+00:00",
   "records": [
     {
       "bank": "BOC",
@@ -8,13 +8,13 @@
       "source": "Polymarket public Gamma API",
       "source_url": "https://polymarket.com/event/bank-of-canada-decision-in-january-2027",
       "event_slug": "bank-of-canada-decision-in-january-2027",
-      "event_volume_usd": 58055.722481,
+      "event_volume_usd": 58196.583829,
       "probabilities_pct": {
-        "hike": 11.1,
+        "hike": 11.6,
         "hold": 89.0,
         "cut": 0.25
       },
-      "raw_sum_pct": 100.35,
+      "raw_sum_pct": 100.85,
       "markets": [
         {
           "market_id": "6404206",
@@ -34,7 +34,7 @@
         {
           "market_id": "6404209",
           "question": "Will the Bank of Canada increase the target for the overnight rate by 25 bps at the January interest rate announcement?",
-          "yes_price": 0.11
+          "yes_price": 0.115
         },
         {
           "market_id": "6404210",
@@ -53,11 +53,11 @@
       "event_slug": "bank-of-canada-decision-in-march-2027",
       "event_volume_usd": 55378.10564,
       "probabilities_pct": {
-        "hike": 21.85,
+        "hike": 21.35,
         "hold": 76.5,
         "cut": 2.8
       },
-      "raw_sum_pct": 101.15,
+      "raw_sum_pct": 100.65,
       "markets": [
         {
           "market_id": "6404257",
@@ -77,7 +77,7 @@
         {
           "market_id": "6404260",
           "question": "Will the Bank of Canada increase the target for the overnight rate by 25 bps at the March interest rate announcement?",
-          "yes_price": 0.205
+          "yes_price": 0.2
         },
         {
           "market_id": "6404261",
