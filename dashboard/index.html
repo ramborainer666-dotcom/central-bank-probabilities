@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de"><head><meta charset="UTF-8"><meta name="dashboard-release" content="2026-12-27-manual-update-architecture-2"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="de"><head><meta charset="UTF-8"><meta name="dashboard-release" content="2026-12-30-history-fetch-resilience-1"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Central Bank Probability Monitor</title>
 <style>
 :root{color-scheme:dark;--bg:#080d15;--panel:#0e1622;--edge:#233248;--muted:#91a2b9;--txt:#e6eff9;--hike:#24b47e;--hold:#a0aec0;--cut:#f07172}
@@ -474,11 +474,29 @@ Promise.all([
  render();
 }).catch(e=>{console.warn('Secondary bank sources unavailable',e);render()});
 
-Promise.all([fetch('../data/latest.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('latest.json HTTP '+r.status);return r.json()}),fetch('../data/history.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('history.json HTTP '+r.status);return r.json()})])
-.then(([l,h])=>{latest=l;history=h;$('#status').textContent=(l.records||[]).length?'Daten: '+(l.retrieved_at||'Zeit unbekannt'):'Noch keine Live-Daten. GitHub Actions → Test and collect → Run workflow.';render()})
-.catch(e=>{$('#status').textContent='Daten konnten nicht geladen werden: '+e.message;render()});
+async function fetchCoreJson(path){
+ let last=null;
+ for(let attempt=0;attempt<2;attempt++){
+   try{
+     const response=await fetch(path,{cache:'no-store'});
+     if(!response.ok)throw Error('HTTP '+response.status);
+     return await response.json();
+   }catch(e){last=e;if(attempt===0)await new Promise(r=>setTimeout(r,350));}
+ }
+ throw Error(path+' – '+(last?.message||'Abruf fehlgeschlagen'));
+}
+Promise.allSettled([fetchCoreJson('../data/latest.json'),fetchCoreJson('../data/history.json')]).then(([live,hist])=>{
+ if(live.status==='fulfilled')latest=live.value;
+ if(hist.status==='fulfilled')history=hist.value;
+ const failed=[];
+ if(live.status==='rejected')failed.push(live.reason?.message||'latest.json');
+ if(hist.status==='rejected')failed.push(hist.reason?.message||'history.json');
+ $('#status').textContent=failed.length?'Teilweise Daten verfügbar · Fehler: '+failed.join('; '):
+   'Daten: '+(latest.retrieved_at||'Zeit unbekannt');
+ render();
+});
 </script>
-<script src="repricing-ui.js?v=20261220-fixed-horizon-repricing-1"></script>
+<script src="repricing-ui.js?v=2026-12-30-history-fetch-resilience-1"></script>
 
 
 <script>
