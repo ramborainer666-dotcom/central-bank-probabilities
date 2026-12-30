@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de"><head><meta charset="UTF-8"><meta name="dashboard-release" content="2026-12-30-history-fetch-resilience-1"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="de"><head><meta charset="UTF-8"><meta name="dashboard-release" content="2026-12-30-bank-history-meeting-match-1"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Central Bank Probability Monitor</title>
 <style>
 :root{color-scheme:dark;--bg:#080d15;--panel:#0e1622;--edge:#233248;--muted:#91a2b9;--txt:#e6eff9;--hike:#24b47e;--hold:#a0aec0;--cut:#f07172}
@@ -340,28 +340,41 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const date=s=>s?new Date(s+'T12:00:00').toLocaleDateString('de-DE',{day:'2-digit',month:'short',year:'numeric'}):'–';
 function setActive(attr,value){document.querySelectorAll('[data-'+attr+']').forEach(b=>b.classList.toggle('selected',b.dataset[attr]===String(value)))}
 function historicalProbabilityBar(b,meetingDate){
- const comparison=window.bankMeetingRepricing?.meetings?.[b];
+ // Card history is matched to its OWN meeting, independent of the repricing horizon.
+ // Over holidays allow a snapshot up to three days either side of the week target;
+ // show the exact snapshot and elapsed time. Never manufacture an observation.
+ const current=rowsFor(b).find(r=>r.meeting_date===meetingDate);
+ const latestStamp=rowTimestamp(current,b);
+ const currentAt=Date.parse(latestStamp);
  const weeks=window.bankMeetingRepricing?.weeks||1;
- const valid=comparison?.meetingDate===meetingDate&&comparison?.previous&&
-   ["hike","hold","cut"].every(key=>Number.isFinite(comparison.previous[key])&&comparison.previous[key]>=0);
+ const days=7*weeks;
+ const target=currentAt-days*86400000;
+ const within=3*86400000;
+ const candidates=historyFor(b,meetingDate).map(r=>({
+   row:r,t:Date.parse(r.source_asof_utc||r.retrieved_at)
+ })).filter(x=>Number.isFinite(x.t)&&Number.isFinite(currentAt)&&
+     x.t<currentAt&&Math.abs(x.t-target)<=within)
+   .sort((a,c)=>Math.abs(a.t-target)-Math.abs(c.t-target));
+ const chosen=candidates[0];
+ const old=chosen?odds(chosen.row,b):null;
+ const valid=old&&["hike","hold","cut"].every(key=>Number.isFinite(old[key])&&old[key]>=0);
  if(!valid){
-   return '<div class="bank-history-compare" title="Vor '+weeks+
-     ' Woche(n) · gleicher Sitzungstermin · Kein vergleichbarer historischer Snapshot">'+
-     '<div class="bank-history-unavailable">Historische Daten fehlen</div></div>';
+   const desired=Number.isFinite(target)?new Date(target).toLocaleDateString('de-DE'):'–';
+   return '<div class="bank-history-compare" title="Kein verifizierter Snapshot für dasselbe Meeting innerhalb ±3 Tagen um '+desired+'">'+
+     '<div class="bank-history-unavailable">Kein Vergleich um '+desired+'</div></div>';
  }
- const p=comparison.previous,values=[p.hike,p.hold,p.cut];
- const sum=values.reduce((a,b)=>a+b,0);
- if(!Number.isFinite(sum)||sum<=0)return '<div class="bank-history-unavailable">Historische Verteilung nicht verfügbar</div>';
+ const values=[old.hike,old.hold,old.cut];
+ const sum=values.reduce((x,y)=>x+y,0);
+ if(sum<=0)return '<div class="bank-history-unavailable">Historische Verteilung nicht verfügbar</div>';
  const segments=values.map((v,i)=>'<i style="width:'+(100*v/sum)+'%;background:'+
    ['var(--hike)','var(--hold)','var(--cut)'][i]+'"></i>').join('');
- const observed=new Date(comparison.previousAt);
- const observedDate=Number.isFinite(observed.getTime())?
-   observed.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'}):'Datum unbekannt';
- const hover='Vor '+weeks+' Woche(n) · Snapshot '+observedDate+' · gleiches Meeting '+meetingDate;
+ const actual=new Date(chosen.t).toLocaleDateString('de-DE');
+ const actualDays=((currentAt-chosen.t)/86400000).toFixed(1).replace('.',',');
+ const hover='Vergleich '+actual+' · tatsächlich '+actualDays+' Tage zurück · identisches Meeting '+meetingDate;
  return '<div class="bank-history-compare">'+
    '<div class="bar bank-history-bar" title="'+esc(hover)+'" aria-label="Historische Hike Hold Cut Verteilung: '+esc(hover)+'">'+segments+'</div>'+
-   '<div class="stats bank-history-stats"><span>Hike '+pct(p.hike)+'</span><span>Hold '+pct(p.hold)+
-   '</span><span>Cut '+pct(p.cut)+'</span></div></div>';
+   '<div class="stats bank-history-stats"><span>Hike '+pct(old.hike)+'</span><span>Hold '+pct(old.hold)+
+   '</span><span>Cut '+pct(old.cut)+'</span></div></div>';
 }
 function renderCards(){
  const box=$('#banks');
