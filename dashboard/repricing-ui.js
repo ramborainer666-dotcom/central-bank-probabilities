@@ -47,20 +47,56 @@ function render(){
  window.bankMeetingRepricing=report;
  if(typeof renderCards==="function")renderCards();
 }
+async function fetchJson(path){
+ let lastError=null;
+ for(let attempt=0;attempt<2;attempt++){
+   try{
+     const response=await fetch(path,{cache:"no-store"});
+     if(!response.ok)throw Error("HTTP "+response.status);
+     return await response.json();
+   }catch(e){lastError=e;if(attempt===0)await new Promise(r=>setTimeout(r,350));}
+ }
+ throw Error(path+" – "+(lastError?.message||"Unbekannter Abruffehler"));
+}
 async function load(){
  if(!window.Repricing){document.querySelector("#repricingCoverage").textContent="Repricing-Modul konnte nicht geladen werden.";return;}
- const files=["../data/latest.json","../data/history.json","../data/boc_prediction_market_latest.json",
-   "../data/boc_prediction_market_history.json","../data/rba_external_model_latest.json","../data/rba_external_model_history.json"];
+ const files=[
+  ["mainLatest","../data/latest.json"],
+  ["mainHistory","../data/history.json"],
+  ["bocLatest","../data/boc_prediction_market_latest.json"],
+  ["bocHistory","../data/boc_prediction_market_history.json"],
+  ["rbaLatest","../data/rba_external_model_latest.json"],
+  ["rbaHistory","../data/rba_external_model_history.json"]
+ ];
+ const results=await Promise.allSettled(files.map(([key,path])=>fetchJson(path)));
+ const data={};
+ const errors=[];
+ for(let i=0;i<results.length;i++){
+   const [key,path]=files[i],result=results[i];
+   if(result.status==="fulfilled")data[key]=result.value;
+   else{
+     errors.push(result.reason?.message||path+" – Abruf fehlgeschlagen");
+     data[key]=key.endsWith("History")?[]:{records:[]};
+   }
+ }
+ loadedData=data;
  try{
-  const parts=await Promise.all(files.map(path=>fetch(path,{cache:"no-store"}).then(response=>{
-    if(!response.ok)throw Error(path+": "+response.status);return response.json();
-  })));
-  const [mainLatest,mainHistory,bocLatest,bocHistory,rbaLatest,rbaHistory]=parts;
-  loadedData={mainLatest,mainHistory,bocLatest,bocHistory,rbaLatest,rbaHistory};
-  report=Repricing.build(loadedData,Date.now(),periodWeeks);
-  render();
- }catch(e){document.querySelector("#repricingCoverage").textContent="Wochenvergleich nicht verfügbar: "+e.message;}
+   report=Repricing.build(loadedData,Date.now(),periodWeeks);
+   render();
+   const target=document.querySelector("#repricingCoverage");
+   if(errors.length){
+     const critical=results[0].status!=="fulfilled"||results[1].status!=="fulfilled";
+     const note=(critical?"Hauptdaten eingeschränkt. ":"Einzelne Zusatzquellen nicht verfügbar. ")+
+        "Fehlgeschlagene Dateien: "+errors.join("; ")+". Andere Quellen bleiben sichtbar.";
+     target.textContent+=" "+note;
+     target.style.color="#f0c875";
+   }else target.style.color="";
+ }catch(e){
+   document.querySelector("#repricingCoverage").textContent="Wochenvergleich nicht verfügbar: "+e.message+
+      (errors.length?" · Ladefehler: "+errors.join("; "):"");
+ }
 }
+
 for(const btn of document.querySelectorAll("[data-period-weeks]")){
  btn.addEventListener("click",()=>{
   const selected=Number(btn.dataset.periodWeeks);
