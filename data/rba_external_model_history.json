@@ -3418,5 +3418,80 @@
     },
     "implied_rate_pct": 4.4016,
     "expected_move_bps": -6.3
+  },
+  {
+    "bank": "RBA",
+    "source_type": "futures_model",
+    "meeting_date": "2027-02-09",
+    "retrieved_at": "2027-01-01T15:25:26.671802+00:00",
+    "source_asof_utc": "2027-01-01T07:03:06+00:00",
+    "source": "RBA Rate Watch · CC BY 4.0",
+    "probabilities_pct": {
+      "cut": 13.73,
+      "hold": 76.77,
+      "hike": 9.5
+    },
+    "implied_rate_pct": 4.8399,
+    "expected_move_bps": -1.0
+  },
+  {
+    "bank": "RBA",
+    "source_type": "futures_model",
+    "meeting_date": "2027-03-23",
+    "retrieved_at": "2027-01-01T15:25:26.671802+00:00",
+    "source_asof_utc": "2027-01-01T07:03:06+00:00",
+    "source": "RBA Rate Watch · CC BY 4.0",
+    "probabilities_pct": {
+      "cut": 19.87,
+      "hold": 72.69,
+      "hike": 7.44
+    },
+    "implied_rate_pct": 4.8092,
+    "expected_move_bps": -3.1
+  },
+  {
+    "bank": "RBA",
+    "source_type": "futures_model",
+    "meeting_date": "2027-05-04",
+    "retrieved_at": "2027-01-01T15:25:26.671802+00:00",
+    "source_asof_utc": "2027-01-01T07:03:06+00:00",
+    "source": "RBA Rate Watch · CC BY 4.0",
+    "probabilities_pct": {
+      "cut": 29.42,
+      "hold": 65.2,
+      "hike": 5.38
+    },
+    "implied_rate_pct": 4.7494,
+    "expected_move_bps": -6.0
+  },
+  {
+    "bank": "RBA",
+    "source_type": "futures_model",
+    "meeting_date": "2027-06-22",
+    "retrieved_at": "2027-01-01T15:25:26.671802+00:00",
+    "source_asof_utc": "2027-01-01T07:03:06+00:00",
+    "source": "RBA Rate Watch · CC BY 4.0",
+    "probabilities_pct": {
+      "cut": 24.59,
+      "hold": 69.19,
+      "hike": 6.22
+    },
+    "implied_rate_pct": 4.7038,
+    "expected_move_bps": -4.6
+  },
+  {
+    "bank": "RBA",
+    "source_type": "futures_model",
+    "meeting_date": "2027-09-21",
+    "retrieved_at": "2027-01-01T15:25:26.671802+00:00",
+    "source_asof_utc": "2027-01-01T07:03:06+00:00",
+    "source": "RBA Rate Watch · CC BY 4.0",
+    "probabilities_pct": {
+      "cut": 33.95,
+      "hold": 61.15,
+      "hike": 4.9
+    },
+    "implied_rate_pct": 4.5473,
+    "expected_move_bps": -7.2
   }
 ]
